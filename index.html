@@ -925,7 +925,7 @@
 <dialog id="trackDialog"><form method="dialog" id="trackForm" class="guided"></form></dialog>
 
 <div id="printArea"></div>
-<input type="file" id="restoreInput" accept=".zip,.json,application/zip,application/json" hidden>
+<input type="file" id="restoreInput" accept=".zip,.json,.gz,application/zip,application/json,application/gzip" hidden>
 
 <script>
 (() => {
@@ -2373,8 +2373,9 @@
       createdAt: Number(e.createdAt) || Date.now(), updatedAt: Number(e.updatedAt) || Date.now(),
     };
   }
-  async function restoreData(data, getBlob, { onlyMissing = false } = {}) {
+  async function restoreData(data, getBlob, { onlyMissing = false, keepNewer = false } = {}) {
     const have = new Set(state.entries.map(e => e.id));
+    const haveAt = new Map(state.entries.map(e => [e.id, e.updatedAt || 0]));
     let added = 0;
     if (Array.isArray(data.trackers)) { // bring in tracker definitions you don't have here yet
       const have = new Set(trackers.map(t => t.id));
@@ -2387,6 +2388,7 @@
     for (const raw of data.entries) {
       const e = cleanEntry(raw);
       if (!e || (onlyMissing && have.has(e.id))) continue;
+      if (keepNewer && have.has(e.id) && haveAt.get(e.id) >= (e.updatedAt || 0)) continue;
       await dbPut('entries', e);
       photoIdsOf(e).forEach(id => wanted.add(id));
       added++;
@@ -2403,9 +2405,9 @@
     return added;
   }
   async function restore(file) {
-    let data, getBlob, lockedWith = null;
+    let data, getBlob, lockedWith = null, snapshot = false;
     try {
-      if (/\.zip$/i.test(file.name) || /zip/.test(file.type)) {
+      if (/\.zip$/i.test(file.name) || (/zip/.test(file.type) && !/gzip/.test(file.type) && !/\.gz$/i.test(file.name))) {
         const z = await readZip(file);
         const lockedEnt = z.entries.get(JOURNAL_LOCKED);
         const j = lockedEnt || z.entries.get('inkwell-journal.json') || [...z.entries.values()].find(x => /inkwell-journal\.json$/.test(x.name));
@@ -2425,18 +2427,32 @@
           return /\.locked$/.test(ent.name) ? new Blob([await decBytes(new Uint8Array(await blob.arrayBuffer()), key)], { type: 'image/jpeg' }) : blob;
         };
       } else {
-        data = JSON.parse(await file.text());
+        // .json, a daily copy (.json.gz) or a locked daily copy (.locked.json)
+        const gz = /\.gz$/i.test(file.name) || /gzip/.test(file.type);
+        data = JSON.parse(gz ? await gunzipText(file) : await file.text());
+        snapshot = gz || /^inkwell-journal/i.test(file.name);
+        if (data && data.locked && data.lock) {
+          const opened = await openLockedFile(data,
+            { title: 'locked backup', sub: 'this copy was locked with a passcode. enter it (or its recovery key) to restore it.' });
+          if (!opened) return;
+          lockedWith = { meta: data.lock, key: opened.key };
+          data = opened.data;
+        }
         getBlob = async p => typeof p.data === 'string' && p.data.startsWith('data:image/') ? dataURLToBlob(p.data) : null;
       }
     } catch (_) { alert("That file isn't a valid backup."); return; }
     if (data.app !== 'inkwell' || !Array.isArray(data.entries) || !Array.isArray(data.journals)) { alert("That file isn't an inkwell backup."); return; }
-    if (!confirm(`Restore ${data.entries.length} entries in ${data.journals.length} journals? Entries already here are kept; ones with the same ID are replaced by the backup copy.`)) return;
+    // Daily copies are older snapshots of this same journal: never let one undo a later edit.
+    if (!confirm(snapshot
+      ? `Restore ${data.entries.length} entries in ${data.journals.length} journals from this copy? Entries you don't have come back; ones you've edited since keep your newer version.`
+      : `Restore ${data.entries.length} entries in ${data.journals.length} journals? Entries already here are kept; ones with the same ID are replaced by the backup copy.`)) return;
     await flushSave();
-    await restoreData(data, getBlob);
+    const added = await restoreData(data, getBlob, { keepNewer: snapshot });
     if (lockedWith && !vaultMeta) await adoptLock(lockedWith.meta, lockedWith.key); // a locked backup stays locked
     showEmpty();
     renderAll();
-    alert('Backup restored.');
+    alert(!snapshot ? 'Backup restored.'
+      : added ? `Restored ${added} ${added === 1 ? 'entry' : 'entries'}.` : 'Nothing to restore: everything in that copy is already here.');
   }
 
   // ---------- Scanned pages ----------
