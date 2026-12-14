@@ -925,7 +925,7 @@
 <dialog id="trackDialog"><form method="dialog" id="trackForm" class="guided"></form></dialog>
 
 <div id="printArea"></div>
-<input type="file" id="restoreInput" accept=".zip,.json,.gz,application/zip,application/json,application/gzip" hidden>
+<input type="file" id="restoreInput" hidden><!-- no file filter: the Mac picker greys out .json.gz with one; restore() checks the file itself -->
 
 <script>
 (() => {
