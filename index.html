@@ -64,7 +64,7 @@
   body[data-theme="night"] .logo-mark [stroke="#2B2622"] { stroke: #d9cfbd; }
   body[data-theme="night"] .logo-mark [fill="#2B2622"] { fill: #4a443c; stroke: #d9cfbd; stroke-width: 1.4px; }
   body[data-theme="night"] .saved { background: rgba(79,122,79,.22); border-color: rgba(156,199,156,.35); }
-  body[data-theme="night"] .saved.saving { background: rgba(138,113,64,.35); }
+  body[data-theme="night"] .saved.saving, body[data-theme="night"] .saved.unsynced { background: rgba(138,113,64,.35); }
   body[data-theme="night"] .otd { --g1: rgba(138,113,64,.55); --g2: rgba(143,90,85,.45); }
   body[data-theme="night"] .folder-banner { background: rgba(143,90,85,.35); }
   body[data-theme="night"] .folder-banner.ok, body[data-theme="night"] .imp-summary { background: rgba(79,107,85,.35); }
@@ -218,6 +218,7 @@
     border-radius: 99px; background: rgba(207,228,210,.6); border: 1px solid rgba(79,122,79,.3); cursor: help; transition: background .2s, color .2s; white-space: nowrap; }
   .saved .ic { font-weight: 700; }
   .saved.saving { color: var(--ribbon-text); background: rgba(242,217,160,.55); border-color: rgba(212,85,63,.3); }
+  .saved.unsynced { color: var(--ribbon-text); background: rgba(242,217,160,.55); border-color: rgba(212,85,63,.45); cursor: pointer; }
   .saved.saving .ic { display: inline-block; animation: spin 1s linear infinite; }
   .saved.error { color: var(--on-ribbon); background: var(--ribbon-text); }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -616,8 +617,11 @@
     .ed-top .key.small, .ed-top .back-btn { width: 30px; height: 30px; }
     .ed-top select.tiny-field { flex: 1; min-width: 0; font-size: 11px; }
     .ed-top .spacer { display: none; }
-    .ed-top .saved:not(.error) .lbl { display: none; }
+    .ed-top .saved:not(.error):not(.unsynced) .lbl { display: none; }
     .ed-top .saved { padding: 4px 7px; }
+    /* A warning gets its own line, so it never pushes the delete button off the screen. */
+    .ed-top:has(.saved.unsynced, .saved.error) { flex-wrap: wrap; }
+    .ed-top .saved.unsynced, .ed-top .saved.error { order: 9; margin-left: auto; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; padding: 10px 12px 10px; scrollbar-width: none; }
     .toolbar::-webkit-scrollbar { display: none; }
     .fmt-group, .stk-group { flex-wrap: nowrap; flex: none; }
@@ -1614,15 +1618,28 @@
     $('#fontSelect').value = FONTS[e.font] ? e.font : 'typewriter';
   }
 
+  // Writing on this device that Google Drive doesn't have yet (only once syncing has been used here).
+  function unsyncedHere() {
+    if (!cloudOn || !pref('cloudUsed', '')) return false;
+    const last = Number(pref('cloudLast', '0')) || 0;
+    return state.entries.some(e => !isEmptyEntry(e) && base.cloud[e.id] !== e.updatedAt) || [...tombstones].some(id => (deletedAt[id] || 0) > last);
+  }
+  let toldUnsynced = false;
   function setSaveStatus(s) {
     const f = $('#savedFlag');
+    const waiting = s === 'saved' && unsyncedHere(), stuck = waiting && (!cloudReady() || (!!cloudError && !cloudBusy));
     f.classList.toggle('saving', s === 'saving');
     f.classList.toggle('error', s === 'error');
-    f.querySelector('.ic').textContent = s === 'saving' ? '✻' : s === 'error' ? '!' : '✓';
-    f.querySelector('.lbl').textContent = s === 'saving' ? 'saving…' : s === 'error' ? 'not saved' : cloudOn && cloudOK && cloudReady() ? 'saved · synced' : folderOK ? 'saved · folder' : 'saved';
-    f.title = cloudOn && cloudOK && cloudReady() ? 'Saved in this browser and synced to Google Drive.' : folderOK
+    f.classList.toggle('unsynced', stuck);
+    f.querySelector('.ic').textContent = s === 'saving' ? '✻' : s === 'error' || stuck ? '!' : '✓';
+    const synced = cloudOn && cloudOK && cloudReady() && !waiting;
+    f.querySelector('.lbl').textContent = s === 'saving' ? 'saving…' : s === 'error' ? 'not saved' : stuck ? 'not synced' : waiting ? 'saved · syncing' : synced ? 'saved · synced' : folderOK ? 'saved · folder' : 'saved';
+    f.title = stuck ? 'Saved on this device, but not sent to your other devices yet. Click here or the inkbottle to sync.'
+      : synced ? 'Saved in this browser and synced to Google Drive.' : folderOK
       ? 'Saved in this browser and copied to your journal folder.'
       : 'Saved in this browser.';
+    if (stuck && !toldUnsynced && !cloudBusy) { toldUnsynced = true; showToast('saved on this device, not synced yet. tap the inkbottle to sync'); }
+    if (synced) toldUnsynced = false;
   }
   function scheduleSave() { clearTimeout(saveTimer); setSaveStatus('saving'); saveTimer = setTimeout(saveCurrent, 450); }
   async function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; await saveCurrent(); } }
@@ -1740,7 +1757,8 @@
   }
   async function deletePhotosFor(entryIds) {
     const set = new Set(entryIds);
-    const ids = state.entries.filter(e => set.has(e.id)).flatMap(photoIdsOf);
+    const stillUsed = new Set(state.entries.filter(e => !set.has(e.id)).flatMap(photoIdsOf).map(String));
+    const ids = state.entries.filter(e => set.has(e.id)).flatMap(photoIdsOf).filter(id => !stillUsed.has(String(id)));
     for (const id of ids) await dbDel('photos', id);
   }
 
@@ -2738,6 +2756,7 @@
   async function initFolder() {
     if (!canUseFolder) { renderFolderBanner(); return; }
     await loadTombstones();
+    await loadBase('folder');
     rewrite = new Set(((await kvGet('rewrite').catch(() => null)) || []).map(String));
     folder = await kvGet('folder').catch(() => null);
     if (folder) folderOK = (await folder.queryPermission({ mode: 'readwrite' }).catch(() => 'denied')) === 'granted';
@@ -2763,6 +2782,7 @@
   async function connectFolder(ask = true) {
     try {
       const h = await window.showDirectoryPicker({ id: 'inkwell', mode: 'readwrite', startIn: 'documents' });
+      if (folder && !(await h.isSameEntry(folder).catch(() => false))) base.folder = {};
       folder = h; folderOK = true; folderError = '';
       await kvSet('folder', h);
       await offerFolderEntries(ask);
@@ -2846,6 +2866,86 @@
     const file = await (await dir.getFileHandle(name)).getFile();
     return /\.locked$/.test(name) ? new Blob([await decBytes(new Uint8Array(await file.arrayBuffer()), key)], { type: 'image/jpeg' }) : file;
   }
+  // ---------- Merging two copies of the journal ----------
+  // base[place][entry id] = the version (updatedAt) this device and that place last had in common.
+  // If both sides changed since then, the newer one keeps the entry and the other is kept as a separate copy.
+  const base = { folder: {}, cloud: {} };
+  let mergeLock = Promise.resolve();
+  async function loadBase(place) { base[place] = (await kvGet('base.' + place).catch(() => null)) || {}; }
+  const saveBase = place => kvSet('base.' + place, base[place]).catch(() => {});
+  const plainText = html => {
+    const t = document.createElement('template');
+    t.innerHTML = String(html || '').replace(/<(br|\/div|\/p|\/li|\/h\d|\/blockquote)\b/gi, ' <$1');
+    return t.content.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+  };
+  // True when everything in `small` is also in `big`, so nothing is lost by keeping only `big`.
+  function coveredBy(big, small) {
+    const has = (a, b) => a.trim().toLowerCase().includes(b.trim().toLowerCase());
+    const photos = new Set(photoIdsOf(big).map(String)), notes = (big.notes || []).map(n => n.text || '');
+    return has(big.title || '', small.title || '') && plainText(big.html).includes(plainText(small.html))
+      && photoIdsOf(small).every(id => photos.has(String(id))) && (small.notes || []).every(n => notes.some(t => has(t, n.text || '')));
+  }
+  const goneHere = e => tombstones.has(String(e.id)) && (deletedAt[e.id] ?? Infinity) >= (Number(e.updatedAt) || 0);
+  function mergeEntries(list, opts) {
+    const run = mergeLock.then(() => mergeOnce(list, opts));
+    mergeLock = run.catch(() => {});
+    return run;
+  }
+  async function mergeOnce(list, { place, journals = [], addMissing = false, isDeleted = goneHere, getPhoto = null }) {
+    const seen = base[place], incoming = new Set((list || []).map(e => String(e && e.id)));
+    let pulled = 0, copies = 0, hold = false, reopen = false;
+    const wantPhotos = [];
+    for (const raw of list || []) {
+      const e = cleanEntry(raw);
+      if (!e || isDeleted(e)) continue;
+      const mine = state.entries.find(x => x.id === e.id);
+      if (!mine && !addMissing) continue;
+      if (mine && (mine.updatedAt || 0) === e.updatedAt) { seen[e.id] = e.updatedAt; continue; }
+      const theirs = !mine || e.updatedAt > (mine.updatedAt || 0);
+      // Being typed in right now: leave it alone and look again in a moment.
+      if (theirs && e.id === state.currentId && saveTimer) { hold = true; continue; }
+      const j = journals.find(x => x && String(x.id) === e.journalId);
+      if (j && j.name && !journalById(e.journalId) && !state.journals.some(o => o.name.toLowerCase() === String(j.name).toLowerCase())) {
+        const jr = { id: String(j.id), name: String(j.name).slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(j.color) ? j.color : COLORS[0], createdAt: j.createdAt || Date.now() };
+        await dbPut('journals', jr); state.journals.push(jr);
+      }
+      let copy = null;
+      if (mine) {
+        const [keep, other] = theirs ? [e, mine] : [mine, e];
+        if (other.updatedAt !== seen[e.id] && !isEmptyEntry(other) && !coveredBy(keep, other)) {
+          const id = `${e.id}-copy-${Number(other.updatedAt || 0).toString(36)}`; // the same on every device, so it's only ever made once
+          const c = { ...JSON.parse(JSON.stringify(other)), id, title: `${(other.title || '').trim().slice(0, 105)} (other copy)`.trim() };
+          if (!incoming.has(id) && !state.entries.some(x => x.id === id) && !isDeleted(c) && !goneHere(c)) copy = c;
+        }
+      }
+      if (copy) { await dbPut('entries', copy); copies++; if (!theirs) wantPhotos.push(copy); }
+      if (theirs) {
+        if (e.id === state.currentId && saveTimer) { hold = true; continue; }
+        await dbPut('entries', e);
+        seen[e.id] = e.updatedAt;
+        if (e.id === state.currentId) reopen = true;
+        wantPhotos.push(e);
+        pulled++;
+      }
+    }
+    if (getPhoto) for (const e of wantPhotos) for (const pid of photoIdsOf(e)) {
+      if (await dbGet('photos', pid)) continue;
+      const blob = await getPhoto(pid).catch(() => null);
+      if (blob) await dbPut('photos', { id: String(pid), entryId: e.id, blob });
+    }
+    // Typing began while the newer version was arriving: forget the shared version so the next look keeps both.
+    if (reopen && saveTimer) { delete seen[state.currentId]; hold = true; }
+    if (pulled || copies) {
+      await loadState();
+      await dropEmptyTwins();
+      if (!journalById(state.journalFilter)) state.journalFilter = 'all';
+      renderAll();
+      if (reopen && current()) openEntry(state.currentId);
+    }
+    if (copies) showToast(copies === 1 ? 'an entry was changed in two places, so both versions were kept' : `${copies} entries were changed in two places, so both versions were kept`);
+    saveBase(place);
+    return { pulled: pulled + copies, hold };
+  }
   // If the folder holds entries this browser doesn't (e.g. after clearing browsing data), offer to bring them back.
   async function offerFolderEntries(ask = true) {
     const res = await readFolderJournal(true);
@@ -2854,10 +2954,10 @@
     if (folderError && /locked/.test(folderError)) { folderError = ''; renderFolderBanner(); queueFolderSave(true); }
     if (!data || data.app !== 'inkwell' || !Array.isArray(data.entries)) return;
     const have = new Set(state.entries.map(e => e.id));
-    const missing = data.entries.filter(e => e && !have.has(String(e.id))).length;
+    const lost = data.entries.filter(e => e && !have.has(String(e.id)) && !goneHere(e)), missing = lost.length;
     if (!missing) return;
     if (ask && !confirm(`Your journal folder has ${missing} ${missing === 1 ? 'entry' : 'entries'} that aren't in this browser yet. Load ${missing === 1 ? 'it' : 'them'} now?`)) return;
-    await restoreData(data, ph => readFolderPhoto(ph, res.key), { onlyMissing: true });
+    await restoreData({ ...data, entries: lost }, ph => readFolderPhoto(ph, res.key), { onlyMissing: true });
     renderAll();
     showToast(`loaded ${missing} ${missing === 1 ? 'entry' : 'entries'} from your folder`);
   }
@@ -2873,7 +2973,7 @@
     folderBusy = true;
     try {
       await tombQueue; // make sure recent deletions are recorded first
-      const data = journalData();
+      await flushSave();
       // Never drop entries that are in the folder but not in this browser, unless they were deleted here.
       const prevRes = await readFolderJournal(false);
       if (prevRes && prevRes.locked) {
@@ -2884,9 +2984,16 @@
         return;
       }
       const prev = prevRes && !prevRes.retired ? prevRes.data : null;
+      // The folder may hold newer versions (another copy of Inkwell saves there too): take those in before writing.
+      if (prev && Array.isArray(prev.entries)) {
+        const files = new Map((prev.photos || []).filter(Boolean).map(p => [String(p.id), p]));
+        const m = await mergeEntries(prev.entries, { place: 'folder', journals: prev.journals || [], getPhoto: id => readFolderPhoto(files.get(String(id)) || { id }, prevRes.key) });
+        if (m.hold) { folderBusy = false; queueFolderSave(); return; }
+      }
+      const data = journalData();
       if (prev && Array.isArray(prev.entries)) {
         const local = new Set(data.entries.map(e => e.id));
-        const keep = prev.entries.filter(e => e && e.id && !local.has(String(e.id)) && !tombstones.has(String(e.id)));
+        const keep = prev.entries.filter(e => e && e.id && !local.has(String(e.id)) && !goneHere(e));
         if (keep.length) {
           data.entries = [...data.entries, ...keep];
           const jids = new Set(data.journals.map(j => j.id));
@@ -2923,9 +3030,11 @@
 
       // The journal itself: compressed, and scrambled too when the lock is on. Other versions are removed.
       const json = JSON.stringify(data);
+      const wrote = Object.fromEntries(data.entries.map(e => [e.id, e.updatedAt]));
       const packed = vaultKey ? await lockedFile(json) : await gzipBlob(json);
       const mainName = vaultKey ? JOURNAL_LOCKED : JOURNAL_GZ;
       await writeFile(folder, mainName, packed);
+      base.folder = wrote; saveBase('folder');
       for (const n of [JOURNAL_GZ, JOURNAL_OLD, JOURNAL_LOCKED]) if (n !== mainName) await folder.removeEntry(n).catch(() => {});
 
       // Daily safety copies: the last 14 days, plus the first copy of each earlier month.
@@ -3000,6 +3109,7 @@
     showToast(ok ? `connected to “${folder.name}” ✓` : 'not connected');
   }
   $('#logoMark').addEventListener('click', quietConnect);
+  $('#savedFlag').addEventListener('click', ev => { if (ev.currentTarget.classList.contains('unsynced')) quietConnect(); });
   $('#logoMark').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); quietConnect(); } });
   // Secret word: typed in search + Enter, it connects the journal folder. Set it with set-secret-word.py
   // (only a scrambled version is kept here). With no word set, "connect" works instead.
@@ -3122,6 +3232,7 @@
   async function cloudSyncOnce({ prompt = false } = {}) {
     cloudBusy = true; clearTimeout(cloudTimer); cloudTimer = null;
     let pulled = 0, holdPush = false;
+    const started = Date.now();
     try {
       await flushSave();
       await tombQueue;
@@ -3153,42 +3264,39 @@
         }
         for (const j of remote.journals || []) if (j && j.id && j.name && !journalById(String(j.id)) && !deleted.has('j:' + j.id))
           await dbPut('journals', { id: String(j.id), name: String(j.name).slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(j.color) ? j.color : COLORS[0], createdAt: j.createdAt || Date.now() });
-        let reopen = false;
-        for (const raw of remote.entries) {
-          const e = cleanEntry(raw);
-          if (!e || (del.has(e.id) && del.get(e.id) >= e.updatedAt)) continue;
-          const mine = state.entries.find(x => x.id === e.id);
-          if (mine && (mine.updatedAt || 0) >= e.updatedAt) continue;
-          // The open entry: typing since the sync started means this device's copy is newer. Leave it, and don't push this round.
-          if (e.id === state.currentId) { if (saveTimer) { holdPush = true; continue; } reopen = true; }
-          for (const pid of photoIdsOf(e)) {
-            if (await dbGet('photos', pid)) continue;
-            const base = String(pid).replace(/[^\w-]/g, '_');
-            const fname = [base + '.jpg', base + '.locked'].find(n => remotePhotos.has(n));
-            if (!fname) continue;
-            try {
-              let blob = await cloudDownload(remotePhotos.get(fname));
-              if (fname.endsWith('.locked')) blob = new Blob([await decBytes(new Uint8Array(await blob.arrayBuffer()), key || vaultKey)], { type: 'image/jpeg' });
-              await dbPut('photos', { id: String(pid), entryId: e.id, blob });
-            } catch (_) {}
-          }
-          await dbPut('entries', e);
-          pulled++;
+        const m = await mergeEntries(remote.entries, { place: 'cloud', journals: remote.journals || [], addMissing: true, isDeleted: e => del.has(e.id) && del.get(e.id) >= (e.updatedAt || 0) });
+        pulled += m.pulled; holdPush = m.hold;
+        // Photos this device doesn't have yet, including any that failed to arrive last time.
+        const havePhotos = new Set((await wrap(store('photos').getAllKeys())).map(String));
+        let newPhotos = 0, openPhotos = false;
+        for (const e of [...state.entries]) for (const pid of photoIdsOf(e)) {
+          if (havePhotos.has(String(pid))) continue;
+          const stem = String(pid).replace(/[^\w-]/g, '_');
+          const fname = [stem + '.jpg', stem + '.locked'].find(n => remotePhotos.has(n));
+          if (!fname) continue;
+          try {
+            let blob = await cloudDownload(remotePhotos.get(fname));
+            if (blob.arrayBuffer && fname.endsWith('.locked')) blob = new Blob([await decBytes(new Uint8Array(await blob.arrayBuffer()), key || vaultKey)], { type: 'image/jpeg' });
+            await dbPut('photos', { id: String(pid), entryId: e.id, blob });
+            havePhotos.add(String(pid)); newPhotos++;
+            if (e.id === state.currentId) openPhotos = true;
+          } catch (_) {}
         }
+        if (newPhotos) { renderAll(); if (openPhotos && !saveTimer && current()) openEntry(state.currentId); }
+        let removed = 0;
         // Entries deleted on another device.
         for (const e of [...state.entries]) if (remoteDel.has(e.id) && remoteDel.get(e.id) >= (e.updatedAt || 0) && !tombstones.has(e.id)) {
           if (e.id === state.currentId) { clearTimeout(saveTimer); saveTimer = null; showEmpty(); }
           await deletePhotosFor([e.id]);
           await dbDel('entries', e.id);
-          pulled++;
+          pulled++; removed++;
         }
         for (const j of [...state.journals]) if (deleted.has('j:' + j.id) && !state.entries.some(e => e.journalId === j.id) && state.journals.length > 1) await dbDel('journals', j.id);
-        if (pulled) {
+        if (removed) {
           await loadState();
           await dropEmptyTwins();
           if (!journalById(state.journalFilter)) state.journalFilter = 'all';
           renderAll();
-          if (reopen && current()) openEntry(state.currentId);
         }
       }
 
@@ -3209,13 +3317,15 @@
         if (r.id) remotePhotos.set(name, r.id);
       }
       const json = JSON.stringify(data);
+      const wrote = Object.fromEntries(data.entries.map(e => [e.id, e.updatedAt]));
       const packed = vaultKey ? new Blob([await lockedFile(json)], { type: 'application/json' }) : await gzipBlob(json);
       const mainName = vaultKey ? CLOUD_LOCKED : CLOUD_GZ, mainF = vaultKey ? lockedF : plainF, otherF = vaultKey ? plainF : lockedF;
       await cloudUpload(mainName, root, packed, mainF && mainF.id);
       if (otherF) await gapi(`/drive/v3/files/${otherF.id}`, { method: 'DELETE' }).catch(() => {});
       for (const [name, id] of remotePhotos) if (!wanted.has(name)) await gapi(`/drive/v3/files/${id}`, { method: 'DELETE' }).catch(() => {});
       cloudOK = true; cloudError = '';
-      setPref('cloudLast', String(Date.now()));
+      base.cloud = wrote; saveBase('cloud');
+      setPref('cloudLast', String(started));
       return pulled;
     } catch (err) {
       cloudOK = false;
@@ -3247,12 +3357,13 @@
   async function initCloud() {
     if (!cloudOn) return;
     await loadTombstones();
+    await loadBase('cloud');
     loadCloudToken();
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = initCloudClient;
     document.head.appendChild(s);
     if (cloudReady()) cloudSync();
-    setInterval(() => { if (!document.hidden) cloudSync(); }, 180000);
+    setInterval(() => { if (!document.hidden) { cloudSync(); setCloudStatus(); } }, 180000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (cloudTimer) cloudSync(); } else cloudSync(); });
   }
 
