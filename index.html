@@ -105,9 +105,8 @@
   .logo { font-family: var(--type); font-size: 26px; letter-spacing: -.5px; }
   .logo { display: flex; align-items: center; gap: 8px; }
   .logo-mark { width: 34px; height: 34px; flex: none; transform: rotate(-6deg); }
-  .logo-mark.dip { animation: dip .5s ease; }
+  .logo-mark.dip { animation: dip .28s ease; }
   @keyframes dip { 40% { transform: rotate(-18deg) translateY(2px); } }
-  @keyframes blink { 50% { opacity: 0; } }
   .lp-actions { display: flex; gap: 10px; }
   .lp-controls { padding: 4px 18px 10px; display: grid; gap: 9px; }
   .search { width: 100%; padding: 9px 12px 9px 32px; border-radius: 10px; border: 1.5px solid var(--edge); background: var(--sheet) no-repeat 11px 50% / 13px
@@ -205,7 +204,7 @@
   .editor-pane { min-height: 0; display: flex; flex-direction: column; }
   .empty-state { margin: auto; text-align: center; color: var(--ink-soft); }
   .empty-state .big { font-family: var(--type); font-size: 30px; color: var(--ink); margin-bottom: 6px; }
-  .empty-state .big .cur { display: inline-block; width: 13px; height: 28px; background: var(--ribbon); vertical-align: -4px; margin-left: 4px; animation: blink 1.1s steps(1) infinite; }
+  .empty-state .big .cur { display: inline-block; width: 13px; height: 28px; background: var(--ribbon); vertical-align: -4px; margin-left: 4px; }
   .empty-state .key { margin-top: 18px; }
   .editor { display: flex; flex-direction: column; min-height: 0; flex: 1; }
   .ed-top { display: flex; align-items: center; gap: 10px; padding: 12px 22px 0; flex-wrap: wrap; }
@@ -219,9 +218,7 @@
   .saved .ic { font-weight: 700; }
   .saved.saving { color: var(--ribbon-text); background: rgba(242,217,160,.55); border-color: rgba(212,85,63,.3); }
   .saved.unsynced { color: var(--ribbon-text); background: rgba(242,217,160,.55); border-color: rgba(212,85,63,.45); cursor: pointer; }
-  .saved.saving .ic { display: inline-block; animation: spin 1s linear infinite; }
   .saved.error { color: var(--on-ribbon); background: var(--ribbon-text); }
-  @keyframes spin { to { transform: rotate(360deg); } }
   .toolbar { display: flex; gap: 7px; padding: 12px 22px 12px; flex-wrap: wrap; align-items: center; border-bottom: 1.5px dashed rgba(var(--ink-rgb),.25); }
   .toolbar .sep { width: 1px; height: 22px; background: rgba(var(--ink-rgb),.2); margin: 0 3px; }
   .font-pick { margin-left: auto; }
@@ -316,11 +313,10 @@
   .tabs button { padding: 4px 10px; border-radius: 99px; font-size: 11px; border: 1.5px solid transparent; }
   .tabs button.on { border-color: var(--edge); background: var(--butter); }
   .stk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-  .stk-grid button { font-family: var(--emoji); font-size: 30px; padding: 4px; border-radius: 10px; line-height: 1.1; transition: transform .1s; }
-  .stk-grid button:hover { background: var(--paper); transform: scale(1.15) rotate(-5deg); }
+  .stk-grid button { font-family: var(--emoji); font-size: 30px; padding: 4px; border-radius: 10px; line-height: 1.1; }
+  .stk-grid button:hover { background: var(--paper); }
   .word-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .word-grid [data-stk] { cursor: pointer; float: none; margin: 0; }
-  .word-grid button:hover [data-stk] { transform: rotate(-3deg) scale(1.06); }
   .pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
   .pick-grid button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
   .pick-grid button b { font-family: var(--emoji); font-size: 26px; font-weight: 400; }
@@ -559,7 +555,7 @@
     font-size: 15px; text-transform: none; letter-spacing: .08em; }
   .lock-card input { text-align: center; }
   .lock-err { min-height: 16px; font-size: 12px; color: var(--ribbon-text); line-height: 1.4; }
-  .shake { animation: shake .35s; }
+  .shake { animation: shake .28s; }
   @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
   #app.veiled { visibility: hidden; }
   .reckey { font: 700 17px var(--mono); font-variant-numeric: slashed-zero; letter-spacing: .06em; padding: 14px; border: 2px dashed var(--ribbon); border-radius: 12px; text-align: center;
@@ -1002,6 +998,33 @@
   @media (max-width: 820px) {
     .lp-head .logo { font-size: 33px; } .editor-scroll { padding: 6px 10px 40px; } .sheet { padding: 32px 22px 48px; min-height: 0; border-radius: 20px; } .entry-title { font-size: 27px; } .ins-title { font-size: 38px; }
   }
+  /* ---------- States: loading, empty, error, success ---------- */
+  .notice { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 160; width: min(460px, calc(100vw - 28px)); display: grid; gap: 6px; padding: 18px 20px;
+    background: var(--sheet); color: var(--ink); border: 1px solid var(--ribbon-text); border-radius: 16px; box-shadow: 0 14px 40px -12px rgba(var(--shade), .45); animation: toastIn .2s ease-out; }
+  .notice b { font-size: 16px; font-weight: 600; } .notice p { margin: 0; font-size: 14px; line-height: 1.5; }
+  .notice .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .notice .key.wide { height: 38px; padding: 0 16px; font-size: 13.5px; }
+  .toast { max-width: calc(100vw - 28px); line-height: 1.4; border-radius: 20px; font-size: 13.5px; padding: 10px 18px; }
+  .ask { display: grid; gap: 12px; padding: 24px; } #exDates { align-items: start; } .ask p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .list-empty b { display: block; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .list-empty .acts { display: flex; flex-wrap: wrap; gap: 8px; } .list-empty .key { font-size: 13px; }
+  .loading { visibility: hidden; animation: showLate 0s .3s forwards; } /* a fast start never flashes a loading message */
+  @keyframes showLate { to { visibility: visible; } }
+  .field-err { display: block; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--ribbon-text); letter-spacing: 0; text-transform: none; } .field-err:empty { display: none; }
+  [aria-invalid="true"] { border-color: var(--ribbon-text) !important; box-shadow: 0 0 0 1px var(--ribbon-text) !important; }
+  .trk-new { display: grid; gap: 12px; justify-items: start; } .trk-new .flabel { width: 100%; } .trk-new input, .trk-new select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--edge); background: var(--field); color: var(--ink); font-size: 14px; text-transform: none; letter-spacing: 0; }
+  .fgroup { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .fgroup + .fgroup { border-top: 1px solid var(--hair); padding-top: 14px; }
+  .fgroup > legend { font-size: 14px; font-weight: 600; padding: 0 0 8px; } .fgroup + .fgroup > legend { float: left; width: 100%; padding-bottom: 0; }
+  .fgroup select { padding: 9px 0; border: 0; border-bottom: 1px solid var(--ink-soft); border-radius: 0; background: none; color: var(--ink); font-size: 15px; width: 100%; }
+  .boot-err { max-width: 520px; margin: 0 auto; min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 12px; padding: 28px; font-size: 16px; line-height: 1.55; }
+  .boot-err h1 { font: italic 400 40px/1.1 var(--kit); margin: 0; } .boot-err p { margin: 0; }
+
+  /* ---------- Motion: only to show what changed, always under 300ms (see "Motion" in the script) ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .loading { visibility: visible; }
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 </style>
 <!-- Print styles: kept in their own sheet so the layout can be previewed on screen for testing. -->
 <style id="printStyles" media="print">
@@ -1087,7 +1110,7 @@
     </div>
     <div class="folder-banner" id="folderBanner" hidden></div>
     <div class="lp-controls">
-      <input class="search" id="search" type="search" placeholder="search… (try #tag)">
+      <input class="search" id="search" type="search" placeholder="Search your entries" aria-label="Search your entries. Type # to search by tag">
       <div class="filters">
         <select class="pill-select" id="journalSelect" title="Journal"></select>
         <select class="pill-select" id="tagSelect" title="Tag"></select>
@@ -1096,26 +1119,26 @@
     </div>
     <div class="cal" id="calendar" hidden></div>
     <div class="filter-bar" id="filterBar"></div>
-    <div class="list-scroll" id="entryList"></div>
+    <div class="list-scroll" id="entryList"><div class="list-empty loading" role="status">Opening your journal…</div></div>
   </section>
 
   <main class="editor-pane">
     <div class="insights" id="insights" hidden>
       <div class="ins-head">
         <div class="ins-title">insights</div>
-        <div class="fw-mins ins-range" id="insRange"><button type="button" data-range="90">3 months</button><button type="button" data-range="365" class="on">year</button><button type="button" data-range="all">all time</button></div>
+        <div class="fw-mins ins-range" id="insRange"><button type="button" data-range="90">Last 3 months</button><button type="button" data-range="365" class="on">Last 12 months</button><button type="button" data-range="all">All time</button></div>
         <button type="button" class="key small" id="insClose" title="Close insights">✕</button>
       </div>
       <div class="ins-body" id="insBody"></div>
       <div class="ins-tip" id="insTip" hidden></div>
     </div>
-    <div class="empty-state" id="emptyState">
+    <div class="empty-state" id="emptyState" hidden>
       <div class="big"><span id="emptyTitle">a fresh page</span><span class="cur"></span></div>
-      <div id="emptySub">pick an entry, or roll in a new sheet.</div>
-      <button class="key wide red" id="emptyNewBtn" style="font-size:13px">+ new entry</button>
+      <div id="emptySub">Choose an entry to read, or start a new one.</div>
+      <button class="key wide red" id="emptyNewBtn" style="font-size:13px">Write a new entry</button>
       <div class="helpers" id="emptyHelpers">
-        <button type="button" class="key wide" data-guided title="Three gentle questions, one at a time">guided entry</button>
-        <button type="button" class="key wide" data-freewrite title="A timed, no-backspace writing sprint">free write</button>
+        <button type="button" class="key wide" data-guided title="Three gentle questions, one at a time">Answer 3 questions</button>
+        <button type="button" class="key wide" data-freewrite title="A timed, no-backspace writing sprint">Write against a timer</button>
       </div>
     </div>
     <div class="editor" id="editor" hidden>
@@ -1124,20 +1147,20 @@
         <input class="tiny-field" type="datetime-local" id="entryDate" title="Entry date and time">
         <select class="tiny-field" id="entryJournal" title="Journal"></select>
         <span class="spacer"></span>
-        <span class="saved" id="savedFlag" title="Everything saves automatically to this browser as you type: text, title, photos, stickers, tags and stamps."><span class="ic">✓</span><span class="lbl">saved</span></span>
+        <span class="saved" id="savedFlag" title="Everything saves automatically to this browser as you type: text, title, photos, stickers, tags and stamps."><span class="ic">✓</span><span class="lbl">Saved</span></span>
         <button class="key small" id="deleteEntryBtn" title="Delete entry"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
       </div>
       <div class="toolbar" id="toolbar">
        <div class="stk-group" id="stkBar">
-        <span class="stk-label">sticker</span>
+        <span class="stk-label">Sticker</span>
         <button class="key small" data-act="size-s" title="Small">S</button><button class="key small" data-act="size-m" title="Medium">M</button><button class="key small" data-act="size-l" title="Large">L</button>
         <span class="sep"></span>
-        <button class="key wide" data-act="left" title="Sit on the left, text wraps around">⇤ left</button><button class="key wide" data-act="right" title="Sit on the right, text wraps around">right ⇥</button>
-        <button class="key wide" data-act="mode" title="Text wraps around it, or it floats on top of the page">wrap</button>
+        <button class="key wide" data-act="left" title="Sit on the left, text wraps around">Move left</button><button class="key wide" data-act="right" title="Sit on the right, text wraps around">Move right</button>
+        <button class="key wide" data-act="mode" title="Text wraps around it, or it floats on top of the page">Float over text</button>
         <button class="key small" data-act="tilt" title="Tilt">↻</button>
         <span class="sep"></span>
-        <button class="key wide" data-act="del" title="Remove sticker (undo with ⌘Z)">✕ remove</button>
-        <button class="key wide done" data-act="done" title="Back to writing (Esc)">done</button>
+        <button class="key wide" data-act="del" title="Remove sticker (undo with ⌘Z)">Remove sticker</button>
+        <button class="key wide done" data-act="done" title="Esc also works">Back to writing</button>
        </div>
        <div class="fmt-group">
         <button class="key" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
@@ -1169,24 +1192,24 @@
               <button class="stamp-btn" id="weatherBtn" data-pop-anchor title="Weather"></button>
             </div>
           </div>
-          <div class="date-banner" id="dateBanner" hidden>when was this written? <input type="date" id="bannerDate" title="The day this page was written"><button type="button" id="bannerKeep">keep the current date</button></div>
+          <div class="date-banner" id="dateBanner" hidden>When did you write this? <input type="date" id="bannerDate" title="The day this page was written"><button type="button" id="bannerKeep">Keep the date above</button></div>
           <textarea class="entry-title" id="entryTitle" placeholder="Title" maxlength="120" rows="1" autocomplete="off" spellcheck="true" data-spell></textarea>
           <div class="tracks" id="tracks"></div>
           <div class="tags-row">
             <span id="tagChips"></span>
-            <input class="tag-input" id="tagInput" placeholder="+ add tags (comma or enter)">
+            <input class="tag-input" id="tagInput" placeholder="Add a tag, then press Enter">
           </div>
           <div class="scans" id="scans" hidden>
             <div class="scan-stage" id="scanStage"><img id="scanImg" alt="scanned journal page" title="click to zoom"></div>
             <div class="scan-bar">
               <span class="count" id="scanCount"></span>
-              <button type="button" class="key wide" id="scanPrev" title="Previous page">‹ prev</button>
-              <button type="button" class="key wide" id="scanNext" title="Next page">next ›</button>
-              <button type="button" class="key wide" id="scanSide" title="Show the page beside your transcription">◧ side by side</button>
-              <button type="button" class="key wide" id="scanAdd" title="Add more page photos to this entry">＋ page</button>
-              <button type="button" class="key wide" id="scanRemove" title="Remove this page from the entry">✕ remove</button>
+              <button type="button" class="key wide" id="scanPrev" title="Previous page">Previous page</button>
+              <button type="button" class="key wide" id="scanNext" title="Next page">Next page</button>
+              <button type="button" class="key wide" id="scanSide" title="Show the page beside your transcription">Show side by side</button>
+              <button type="button" class="key wide" id="scanAdd" title="Add more page photos to this entry">Add a page</button>
+              <button type="button" class="key wide" id="scanRemove" title="Remove this page from the entry">Delete this page</button>
             </div>
-            <div class="scan-hint">type what the page says below. shortcut: in Safari you can often select the handwriting right on the photo and copy it; or open the photo in Preview, select the text, ⌘C, then ⌘V here.</div>
+            <div class="scan-hint">Type what the page says below. On a Mac, you can often copy the handwriting: open the photo in Preview, select the words, then paste them here.</div>
           </div>
           <div class="content" id="content" contenteditable="true" spellcheck="true" data-spell data-placeholder="dear diary…"></div>
           <div class="word-count" id="wordCount"></div>
@@ -1198,54 +1221,56 @@
 </div>
 
 <div class="pop" id="pop" hidden></div>
-<div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">undo</button></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+<div class="notice" id="notice" role="alert" hidden>
+  <b id="noticeTitle"></b><p id="noticeText"></p>
+  <div class="acts"><button type="button" class="key wide red" id="noticeGo"></button><button type="button" class="key wide" id="noticeClose">Close this message</button></div>
+</div>
+<dialog id="askDialog" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText"><div class="ask">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="dialog-actions"><button type="button" class="btn" id="askNo"></button><button type="button" class="btn primary" id="askYes"></button></div>
+</div></dialog>
 
 <dialog id="journalDialog">
-  <form method="dialog" id="journalForm">
+  <form method="dialog" id="journalForm" novalidate>
     <h2 id="journalDialogTitle">new journal</h2>
-    <label class="flabel">Name <input type="text" id="journalName" required maxlength="40" placeholder="e.g. Travel"></label>
+    <label class="flabel">Journal name <input type="text" id="journalName" maxlength="40" placeholder="Travel"></label>
     <div class="flabel">Color</div>
     <div class="swatches" id="swatches"></div>
     <div class="dialog-actions">
-      <button type="button" class="btn ghost left" id="journalDelete">delete journal</button>
-      <button type="button" class="btn" id="journalCancel">cancel</button>
-      <button type="submit" class="btn primary">save</button>
+      <button type="button" class="btn ghost left" id="journalDelete">Delete this journal</button>
+      <button type="button" class="btn" id="journalCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="journalSave">Save changes</button>
     </div>
   </form>
 </dialog>
 
 <dialog id="exportDialog">
-  <form method="dialog" id="exportForm">
-    <h2>print to PDF</h2>
-    <label class="flabel">Title <input type="text" id="exTitle" value="My Journal" maxlength="80"></label>
-    <div class="row">
-      <label class="flabel">From <input type="date" id="exFrom" required></label>
-      <label class="flabel">To <input type="date" id="exTo" required></label>
-    </div>
-    <div class="quick-ranges" id="quickRanges">
-      <button type="button" data-range="month">this month</button>
-      <button type="button" data-range="last30">last 30 days</button>
-      <button type="button" data-range="year">this year</button>
-      <button type="button" data-range="lastyear">last year</button>
-      <button type="button" data-range="all">all time</button>
-    </div>
-    <div class="flabel">Journals</div>
-    <div class="checks" id="exJournals"></div>
-    <div class="flabel">Layout</div>
-    <div class="layouts">
-      <label><input type="radio" name="layout" value="book" checked><b>Book</b><small>cover page, each entry on its own page</small></label>
-      <label><input type="radio" name="layout" value="compact"><b>Compact</b><small>entries flow one after another</small></label>
-    </div>
-    <div class="checks">
-      <label><input type="checkbox" id="exPhotos" checked> include photos</label>
-      <label><input type="checkbox" id="exStickers" checked> include stickers</label>
-      <label><input type="checkbox" id="exNotes" checked> include highlights &amp; margin notes</label>
-    </div>
-    <div class="export-count" id="exCount"></div>
-    <div class="export-hint">next, your browser's print window opens. set the destination to <b>Save as PDF</b>, then save.</div>
+  <form method="dialog" id="exportForm" novalidate>
+    <h2>make a PDF</h2>
+    <fieldset class="fgroup"><legend>What goes in</legend>
+      <label class="flabel">Entries from <select id="exRange">
+        <option value="all">All time</option><option value="month">This month</option><option value="last30">The last 30 days</option>
+        <option value="year">This year</option><option value="lastyear">Last year</option><option value="custom">Dates I choose…</option></select></label>
+      <div class="row" id="exDates" hidden>
+        <label class="flabel">First day <input type="date" id="exFrom"></label>
+        <label class="flabel">Last day <input type="date" id="exTo"></label>
+      </div>
+      <div id="exJournalsWrap"><div class="flabel" style="margin-bottom:6px">Journals</div><div class="checks" id="exJournals"></div></div>
+      <div class="checks"><label><input type="checkbox" id="exExtras" checked> Include photos, stickers and margin notes</label></div>
+    </fieldset>
+    <fieldset class="fgroup"><legend>How it looks</legend>
+      <label class="flabel">Title on the first page <input type="text" id="exTitle" value="My Journal" maxlength="80"></label>
+      <div class="layouts">
+        <label><input type="radio" name="layout" value="book" checked><b>Book</b><small>A cover, then each entry on its own page</small></label>
+        <label><input type="radio" name="layout" value="compact"><b>Compact</b><small>Entries follow each other, to save paper</small></label>
+      </div>
+    </fieldset>
+    <div class="export-count" id="exCount" role="status"></div>
+    <div class="export-hint">Next, your browser's print window opens. Choose <b>Save as PDF</b> there.</div>
     <div class="dialog-actions">
-      <button type="button" class="btn" id="exportCancel">cancel</button>
-      <button type="submit" class="btn primary" id="exportGo">create PDF</button>
+      <button type="button" class="btn" id="exportCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="exportGo">Open print window</button>
     </div>
   </form>
 </dialog>
@@ -1254,17 +1279,16 @@
   <form method="dialog" id="importForm">
     <h2 id="impTitle">bring in old journals</h2>
     <div class="imp-choices" id="impStep1">
-      <button type="button" class="imp-choice" data-imp="photos"><b>Photos or PDFs of pages</b><small>paper notebooks, or handwritten notes exported from apps like Notability, Samsung Notes or GoodNotes (PDFs or images). each page becomes one you can transcribe, date and annotate.</small></button>
-      <button type="button" class="imp-choice" data-imp="dayone"><b>Day One export</b><small>the .zip from Day One (Settings → Import/Export → Export → JSON). text, dates, photos, tags, weather and places come along.</small></button>
-      <button type="button" class="imp-choice" data-imp="text"><b>Text or Markdown files</b><small>.md / .txt files from Obsidian, Bear, Notes exports and similar. dates come from front matter, the file name, or the file's own date.</small></button>
-      <div class="imp-note">tip: in Notability or Samsung Notes, share or export a note as a PDF, then choose it under “Photos or PDFs of pages”.</div>
+      <button type="button" class="imp-choice" data-imp="photos"><b>Photos or PDFs of pages</b><small>For paper notebooks, or notes from Notability, Samsung Notes or GoodNotes. You can type out and date each page.</small></button>
+      <button type="button" class="imp-choice" data-imp="dayone"><b>A Day One journal</b><small>Brings your text, dates, photos, tags, weather and places.</small></button>
+      <button type="button" class="imp-choice" data-imp="text"><b>Text files</b><small>.txt or .md files from Obsidian, Bear, Notes and similar apps.</small></button>
     </div>
     <div id="impStep2" class="imp-opts" hidden></div>
     <div id="impProgress" hidden><div class="bar"><i id="impBar"></i></div><div id="impStatus" class="export-count" style="margin-top:6px"></div></div>
     <div class="dialog-actions">
-      <button type="button" class="btn ghost left" id="impBack" hidden>‹ back</button>
-      <button type="button" class="btn" id="impCancel">cancel</button>
-      <button type="button" class="btn primary" id="impGo" hidden disabled>import</button>
+      <button type="button" class="btn ghost left" id="impBack" hidden>Back</button>
+      <button type="button" class="btn" id="impCancel">Cancel</button>
+      <button type="button" class="btn primary" id="impGo" hidden disabled>Bring them in</button>
     </div>
     <input type="file" id="impPhotoFiles" accept="image/*,.heic,.heif,.pdf,application/pdf" multiple hidden>
     <input type="file" id="impPhotoFolder" webkitdirectory multiple hidden>
@@ -1278,12 +1302,12 @@
   <form class="lock-card" id="lockForm" autocomplete="off">
     <div class="lock-mark" id="lockMark"></div>
     <div class="lock-title" id="lockTitle">welcome back</div>
-    <div class="lock-sub" id="lockSub">enter your passcode to open your journal</div>
-    <input type="password" id="lockInput" placeholder="passcode" autocomplete="off" spellcheck="false">
+    <div class="lock-sub" id="lockSub">Enter your passcode to open your journal</div>
+    <input type="password" id="lockInput" placeholder="Passcode" aria-label="Passcode" autocomplete="off" spellcheck="false">
     <div class="lock-err" id="lockErr"></div>
-    <button type="submit" class="btn primary" id="lockGo">unlock</button>
-    <button type="button" class="btn ghost" id="lockCancel" hidden>cancel</button>
-    <div class="lock-hint">forgot it? type your recovery key here instead.</div>
+    <button type="submit" class="btn primary" id="lockGo">Open my journal</button>
+    <button type="button" class="btn ghost" id="lockCancel" hidden>Cancel</button>
+    <div class="lock-hint">Forgot it? Type your recovery key instead.</div>
   </form>
 </div>
 
@@ -1294,25 +1318,25 @@
 <div class="freewrite" id="freeWrite" hidden>
   <div class="fw-top">
     <span class="fw-time" id="fwTime">5:00</span>
-    <span class="fw-hint" id="fwHint">keep your fingers moving. just forward, no fixing.</span>
+    <span class="fw-hint" id="fwHint">Keep writing. Fix mistakes later.</span>
     <span class="fw-words" id="fwWords">0 words</span>
     <button type="button" class="key small" id="fwClose" title="Finish (Esc)">✕</button>
   </div>
   <div class="fw-start" id="fwStart">
     <div class="fw-big">free write</div>
-    <div class="fw-sub">write without stopping until the timer ends. backspace is paused so you keep moving forward. the clock starts when you start typing.</div>
+    <div class="fw-sub">Write without stopping until the time is up. The clock starts when you start typing, and you can't delete until it ends.</div>
     <div class="fw-mins" id="fwMins"><button type="button" data-min="3">3 min</button><button type="button" data-min="5" class="on">5 min</button><button type="button" data-min="10">10 min</button></div>
-    <label class="fw-allow"><input type="checkbox" id="fwAllowBack"> let me use backspace</label>
-    <button type="button" class="key wide red" id="fwGo">start</button>
+    <label class="fw-allow"><input type="checkbox" id="fwAllowBack"> Let me delete as I go</label>
+    <button type="button" class="key wide red" id="fwGo">Start writing</button>
   </div>
-  <textarea id="fwText" spellcheck="false" hidden placeholder="start anywhere. “I don't know what to write” counts."></textarea>
+  <textarea id="fwText" spellcheck="false" hidden placeholder="Start anywhere. “I don't know what to write” counts."></textarea>
   <div class="fw-end" id="fwEnd" hidden>
     <div class="fw-big">time's up</div>
     <div class="fw-sub" id="fwEndSub"></div>
     <div class="fw-end-acts">
-      <button type="button" class="key wide red" id="fwSave">save as an entry</button>
-      <button type="button" class="key wide" id="fwMore">keep going (+5 min)</button>
-      <button type="button" class="key wide" id="fwDiscard">throw it away</button>
+      <button type="button" class="key wide red" id="fwSave">Save as an entry</button>
+      <button type="button" class="key wide" id="fwMore">Write for 5 more minutes</button>
+      <button type="button" class="key wide" id="fwDiscard">Delete this writing</button>
     </div>
   </div>
 </div>
@@ -1549,7 +1573,7 @@
   async function hydratePhotos(root) {
     await Promise.all([...root.querySelectorAll('img[data-photo-id]')].map(async img => {
       const u = await photoURL(img.dataset.photoId);
-      if (u) img.src = u; else img.alt = '(missing photo)';
+      if (u) img.src = u; else img.alt = "This photo isn't on this device yet. Sync to bring it in.";
     }));
   }
   // Size/quality used when saving images. Photos fill the page width at most (~1600px);
@@ -1576,7 +1600,7 @@
           resolve(keepOriginal ? file.slice(0, file.size, 'image/jpeg') : b);
         }, 'image/jpeg', q);
       };
-      img.onerror = () => { URL.revokeObjectURL(u); reject(new Error(`Couldn't read "${label}". This browser may not support that format (HEIC photos need converting to JPEG first, or use Safari).`)); };
+      img.onerror = () => { URL.revokeObjectURL(u); reject(new Error(`This browser can't open “${label}”. If it's an iPhone photo (HEIC), save it as a JPEG first, or open Inkwell in Safari.`)); };
       img.src = u;
     });
   }
@@ -1615,7 +1639,7 @@
   // ---------- Rendering ----------
   function renderFilters() {
     const js = $('#journalSelect');
-    js.innerHTML = `<option value="all">all journals</option>` + state.journals.map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('');
+    js.innerHTML = `<option value="all">All journals</option>` + state.journals.map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('');
     js.value = journalById(state.journalFilter) ? state.journalFilter : 'all';
     const counts = {};
     state.entries.forEach(e => e.tags.forEach(t => counts[t] = (counts[t] || 0) + 1));
@@ -1623,8 +1647,8 @@
     const undated = state.entries.filter(e => e.needsDate).length;
     if (state.tagFilter && (state.tagFilter === NEEDS_DATE ? !undated : !counts[state.tagFilter])) state.tagFilter = null;
     const ts = $('#tagSelect');
-    ts.innerHTML = `<option value="">${tags.length || undated ? 'all tags' : 'no tags yet'}</option>`
-      + (undated ? `<option value="${NEEDS_DATE}">needs a date (${undated})</option>` : '')
+    ts.innerHTML = `<option value="">${tags.length || undated ? 'All tags' : 'No tags yet'}</option>`
+      + (undated ? `<option value="${NEEDS_DATE}">Needs a date (${undated})</option>` : '')
       + tags.map(t => `<option value="${esc(t)}">#${esc(t)} (${counts[t]})</option>`).join('');
     ts.value = state.tagFilter || '';
   }
@@ -1661,7 +1685,66 @@
     </button>`;
   }
 
+  // ---------- Motion ----------
+  // Only where it explains a change: something arrived, or moved to make room. Under 300ms, never delays
+  // saving, and off when the device asks for reduced motion.
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const MOVE_MS = 240;
+  function animate(el, frames, ms = 200, from = 0) {
+    if (!el || !el.animate || lessMotion.matches) return;
+    const a = el.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    if (from) a.currentTime = from;
+  }
+  // (scale and translate, not transform, so tilted things keep their tilt)
+  const settle = el => animate(el, [{ opacity: 0, scale: .92 }, { opacity: 1, scale: 1 }]);
+  // Redraw a small group (tags, margin notes): new items settle in, the others glide to their new spot.
+  function redraw(box, sel, keyOf, draw) {
+    const was = new Map([...box.querySelectorAll(sel)].map(el => [keyOf(el), [el.offsetLeft, el.offsetTop]]));
+    draw();
+    box.querySelectorAll(sel).forEach(el => {
+      const p = was.get(keyOf(el));
+      if (!p) { settle(el); return; }
+      const dx = p[0] - el.offsetLeft, dy = p[1] - el.offsetTop;
+      if (dx || dy) animate(el, [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }]);
+    });
+  }
+  // The entry list is redrawn on every autosave, so it only moves when entries were added, removed or
+  // reordered within the same view, and a redraw halfway through picks the motion up where it was.
+  const listSeen = { key: null, order: [], tops: new Map(), live: new Map(), at: 0 };
   function renderList() {
+    const list = $('#entryList');
+    const rows = () => [...list.querySelectorAll('.card[data-id], .month-head')].map(el => [el.dataset.id || el.textContent, el]);
+    const shown = () => list.getClientRects().length > 0;
+    const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+    if (shown()) { const old = rows(); if (same(old.map(o => o[0]), listSeen.order)) listSeen.tops = new Map(old.map(([k, el]) => [k, el.offsetTop])); }
+    drawList();
+    if (!shown()) return; // phones hide the list behind the page: show the change when you come back to it
+    const key = JSON.stringify([state.view, state.journalFilter, state.tagFilter, state.dayFilter, state.search, state.view === 'calendar' ? +state.calMonth : 0]);
+    const now = rows(), order = now.map(o => o[0]);
+    if (key !== listSeen.key) Object.assign(listSeen, { key, order, live: new Map() });
+    else if (!same(order, listSeen.order)) {
+      const tops = listSeen.tops, had = new Set(listSeen.order), has = new Set(order);
+      const changed = now.filter(([k, el]) => el.dataset.id && !had.has(k)).length + listSeen.order.filter(k => !has.has(k)).length;
+      listSeen.live = new Map();
+      listSeen.at = performance.now();
+      if (had.size && changed <= 4) for (const [k, el] of now) {
+        const dy = tops.has(k) ? tops.get(k) - el.offsetTop : null;
+        if (dy !== 0) listSeen.live.set(k, dy);
+      }
+      listSeen.order = order;
+    }
+    const gone = performance.now() - listSeen.at;
+    if (!listSeen.live.size || gone >= MOVE_MS) return;
+    const view = list.getBoundingClientRect();
+    for (const [k, el] of now) {
+      if (!listSeen.live.has(k)) continue;
+      const dy = listSeen.live.get(k), r = el.getBoundingClientRect();
+      if (r.top > view.bottom || r.bottom < view.top) continue;
+      animate(el, dy === null || Math.abs(dy) > 420 ? [{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }]
+        : [{ translate: `0 ${dy}px` }, { translate: '0 0' }], MOVE_MS, gone);
+    }
+  }
+  function drawList() {
     const ol = $('#olInput'), olFocused = ol && document.activeElement === ol;
     if (state.view === 'prompts') { $('#filterBar').innerHTML = ''; renderPrompts(); return; }
     renderFilterBar();
@@ -1676,14 +1759,16 @@
     }
     if (!items.length) {
       let msg;
-      if (dayActive() && !state.tagFilter) msg = `nothing typed on this day yet.<br><button class="key wide red" data-new-on="${state.dayFilter}" style="font-size:12px">+ write for this day</button>`;
-      else if (monthScope) msg = 'a quiet month. pick a day to write.';
+      if (dayActive() && !state.tagFilter) msg = `<b>Nothing written on this day</b>You can still add something now.<div class="acts"><button class="key wide red" data-new-on="${state.dayFilter}">Write for this day</button></div>`;
+      else if (monthScope) msg = '<b>Nothing written this month</b>Choose a day above to write for it.';
       else if (state.journalFilter !== 'all' && !searching() && !state.tagFilter) {
         const j = journalById(state.journalFilter);
-        msg = `nothing in “${esc(j ? j.name : 'this journal')}” yet.<br><button class="key wide red" data-new-on="" style="font-size:12px">+ write the first page</button>`;
+        msg = `<b>“${esc(j ? j.name : 'This journal')}” is empty</b>New entries go here while this journal is chosen.<div class="acts"><button class="key wide red" data-new-on="">Write its first entry</button></div>`;
       }
-      else if (state.entries.length) msg = 'no entries match.';
-      else msg = `your journal is empty.<br><button class="key wide red" data-new-on="" style="font-size:12px">+ write the first page</button><br><button class="key wide" data-import style="font-size:12px">import old journals</button>`;
+      else if (state.entries.length) msg = searching()
+        ? `<b>No entries match “${esc(state.search.trim())}”</b>Try fewer words, or type # to search by tag.<div class="acts"><button class="key wide red" data-show-all>Clear the search</button></div>`
+        : `<b>No entries here with that tag</b><div class="acts"><button class="key wide red" data-show-all>Show all entries</button></div>`;
+      else msg = `<b>Your journal is empty</b>Write something new, or bring in journals you kept somewhere else.<div class="acts"><button class="key wide red" data-new-on="">Write your first entry</button><button class="key wide" data-import>Bring in old journals</button></div>`;
       list.innerHTML = oneLineHTML() + `<div class="list-empty">${msg}</div>`;
       if (olFocused && $('#olInput')) { const i = $('#olInput'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
       return;
@@ -1850,14 +1935,14 @@
   function renderPrompts() {
     const used = usedPrompts();
     const live = id => state.entries.some(e => e.id === id && !isEmptyEntry(e));
-    $('#entryList').innerHTML = `<div class="prompts-head"><div><div class="t">today's prompts</div><div class="d">${esc(fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' }))}<br>pick one to start writing</div></div>
-        <button class="key small" data-prompt-shuffle title="Show 10 different prompts">↻</button></div>
-        <div class="prompt-helpers"><button type="button" class="key wide" data-guided>guided entry</button><button type="button" class="key wide" data-freewrite>free write</button></div>`
+    $('#entryList').innerHTML = `<div class="prompts-head"><div><div class="t">today's prompts</div><div class="d">${esc(fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' }))}<br>Choose one to start writing</div></div>
+        <button class="key small" data-prompt-shuffle title="Show 10 different prompts" aria-label="Show 10 different prompts">↻</button></div>
+        <div class="prompt-helpers"><button type="button" class="key wide" data-guided>Answer 3 questions</button><button type="button" class="key wide" data-freewrite>Write against a timer</button></div>`
       + todaysPrompts().map(([theme, q], i) => {
         const done = used[q] && live(used[q]);
-        return `<button class="prompt ${done ? 'used' : ''}" data-prompt="${i}"><span class="n">${i + 1}</span><div class="cat">${esc(theme)}</div><div class="q">${esc(q)}</div><div class="go">${done ? '✓ written · open it' : 'write about this →'}</div></button>`;
+        return `<button class="prompt ${done ? 'used' : ''}" data-prompt="${i}"><span class="n">${i + 1}</span><div class="cat">${esc(theme)}</div><div class="q">${esc(q)}</div><div class="go">${done ? 'Read what you wrote' : 'Write about this'}</div></button>`;
       }).join('')
-      + `<div class="prompts-foot">a new set arrives every morning</div>`;
+      + `<div class="prompts-foot">You get 10 new prompts every morning.</div>`;
   }
   async function usePrompt(i) {
     const [, q] = todaysPrompts()[i];
@@ -1916,8 +2001,8 @@
     const { current, longest, wroteToday } = streaks();
     const tile = (big, label, tip) => `<div class="tile" title="${esc(tip)}"><b>${big}</b><span>${label}</span></div>`;
     let html = `<div class="stats"><div class="tiles">
-      ${tile(`${current}`, current === 1 ? 'day streak' : 'day streak', wroteToday || !current ? 'Days in a row with at least one entry.' : 'Write today to keep it going!')}
-      ${tile(longest, 'longest', 'Your longest run of days in a row.')}
+      ${tile(`${current}`, current === 1 ? 'day streak' : 'day streak', wroteToday || !current ? 'Days in a row with at least one entry.' : 'Write today to keep it going.')}
+      ${tile(longest, 'longest streak', 'Your longest run of days in a row.')}
       ${tile(month.length, month.length === 1 ? 'entry' : 'entries', 'Entries in this month.')}
       ${tile(words >= 10000 ? (words / 1000).toFixed(0) + 'k' : words.toLocaleString(), 'words', `${words.toLocaleString()} words written this month.`)}
     </div>`;
@@ -1929,8 +2014,8 @@
     html += counts.length
       ? counts.map(x => `<div class="mc-row" data-tip="${esc(`${x.k}: ${x.n} ${x.n === 1 ? 'entry' : 'entries'} (${Math.round(x.n / totalMood * 100)}%)`)}">
           <span class="mc-lab"><span class="em">${x.em}</span>${esc(x.k)}</span><span class="mc-bar" style="width:${Math.max(4, x.n / max * 100)}%"></span><span class="mc-n">${x.n}</span></div>`).join('')
-      : `<div class="mc-empty">no mood stamps this month yet. add one at the top of any entry.</div>`;
-    html += `<button type="button" class="ins-link" data-insights>see all insights →</button>`;
+      : `<div class="mc-empty">No moods this month yet. Add one at the top of any entry.</div>`;
+    html += `<button type="button" class="ins-link" data-insights>See your moods and habits</button>`;
     return html + '</div></div>';
   }
 
@@ -1953,8 +2038,8 @@
   }
   function renderStamps(e) {
     const m = e.mood && moodOf(e.mood), w = e.weather && weatherOf(e.weather);
-    $('#moodBtn').innerHTML = m ? stampHTML(m[1], m[0]) : '<span class="stamp-empty">+ mood</span>';
-    $('#weatherBtn').innerHTML = w ? stampHTML(w[1], w[0]) : '<span class="stamp-empty">+ weather</span>';
+    $('#moodBtn').innerHTML = m ? stampHTML(m[1], m[0]) : '<span class="stamp-empty">Add mood</span>';
+    $('#weatherBtn').innerHTML = w ? stampHTML(w[1], w[0]) : '<span class="stamp-empty">Add weather</span>';
   }
   function updateEmptyClass() {
     const text = extractText(content.innerHTML).trim();
@@ -1966,6 +2051,7 @@
     const e = current();
     $('#tagChips').innerHTML = e.tags.map(t => `<span class="chip">#${esc(t)}<button data-remove-tag="${esc(t)}" aria-label="Remove tag">×</button></span>`).join(' ');
   }
+  const redrawTags = () => redraw($('#tagChips'), '.chip', el => el.textContent, renderTagChips);
   function fillJournalSelect(e) {
     $('#entryJournal').innerHTML = state.journals.map(j => `<option value="${j.id}" ${j.id === e.journalId ? 'selected' : ''}>${esc(j.name)}</option>`).join('');
   }
@@ -1990,12 +2076,12 @@
     f.classList.toggle('unsynced', stuck);
     f.querySelector('.ic').textContent = s === 'saving' ? '✻' : s === 'error' || stuck ? '!' : '✓';
     const synced = cloudOn && cloudOK && cloudReady() && !waiting;
-    f.querySelector('.lbl').textContent = s === 'saving' ? 'saving…' : s === 'error' ? 'not saved' : stuck ? 'not synced' : waiting ? 'saved · syncing' : synced ? 'saved · synced' : folderOK ? 'saved · folder' : 'saved';
+    f.querySelector('.lbl').textContent = s === 'saving' ? 'Saving…' : s === 'error' ? 'Not saved' : stuck ? 'Not synced' : waiting ? 'Saved, syncing…' : synced ? 'Saved and synced' : folderOK ? 'Saved to folder' : 'Saved';
     f.title = stuck ? 'Saved on this device, but not sent to your other devices yet. Click here or the inkbottle to sync.'
       : synced ? 'Saved in this browser and synced to Google Drive.' : folderOK
       ? 'Saved in this browser and copied to your journal folder.'
       : 'Saved in this browser.';
-    if (stuck && !toldUnsynced && !cloudBusy) { toldUnsynced = true; showToast('saved on this device, not synced yet. tap the inkbottle to sync'); }
+    if (stuck && !toldUnsynced && !cloudBusy) { toldUnsynced = true; showToast('Saved on this device only. Tap the inkbottle to send it to your other devices.'); }
     if (synced) toldUnsynced = false;
   }
   function scheduleSave() { clearTimeout(saveTimer); setSaveStatus('saving'); saveTimer = setTimeout(saveCurrent, 450); }
@@ -2012,9 +2098,12 @@
       await dbPut('entries', e);
     } catch (err) {
       setSaveStatus('error');
-      alert("Couldn't save this entry: " + (err.message || err) + '\nYour browser storage may be full. Try backing up from the ⋯ menu.');
+      console.error(err);
+      showNotice("Your latest writing isn't saved yet", 'Keep this page open so you don\'t lose it. ' + (err && err.name === 'QuotaExceededError' ? 'This device is out of storage space. Free some up, then try again.' : 'Try again. If that fails, copy your text somewhere safe, then reload the page.'),
+        { go: 'Try saving again', onGo: saveCurrent, kind: 'save' });
       return;
     }
+    hideNotice('save');
     renderAll();
     if (!saveTimer) setSaveStatus('saved');
   }
@@ -2060,7 +2149,7 @@
     fitTitle(); // measure once the page is actually visible (phones show it only now)
     scanIndex = 0;
     $('#scanStage').classList.remove('zoomed');
-    content.dataset.placeholder = e.scans?.length ? 'type what the page says…' : 'dear diary…';
+    content.dataset.placeholder = e.scans?.length ? 'Type what the page says…' : 'dear diary…';
     renderDateBanner(e);
     renderScans();
     renderNotes();
@@ -2071,8 +2160,8 @@
   function showEmpty(o = {}) {
     state.currentId = null;
     $('#emptyTitle').textContent = o.title || 'a fresh page';
-    $('#emptySub').textContent = o.sub || 'pick an entry, or roll in a new sheet.';
-    $('#emptyNewBtn').textContent = o.btn || '+ new entry';
+    $('#emptySub').textContent = o.sub || 'Choose an entry to read, or start a new one.';
+    $('#emptyNewBtn').textContent = o.btn || 'Write a new entry';
     $('#emptyNewBtn').dataset.day = o.day || '';
     deselectSticker();
     $('#editor').hidden = true;
@@ -2104,7 +2193,7 @@
   async function deleteEntry() {
     const e = current();
     if (!e) return;
-    if (!isEmptyEntry(e) && !confirm('Delete this entry? This cannot be undone.')) return;
+    if (!isEmptyEntry(e) && !(await askFirst('Delete this entry?', "It will be gone for good, on all your devices. You can't undo this.", 'Delete entry', 'Keep it'))) return;
     clearTimeout(saveTimer); saveTimer = null;
     await deletePhotosFor([e.id]);
     await dbDel('entries', e.id);
@@ -2158,9 +2247,10 @@
         photoCache.set(id, url);
         restoreSelection();
         document.execCommand('insertHTML', false, `<img data-photo-id="${id}" src="${url}"><br>`);
+        settle(content.querySelector(`img[data-photo-id="${id}"]`));
         const s = getSelection();
         if (s.rangeCount) savedRange = s.getRangeAt(0).cloneRange();
-      } catch (err) { alert(err.message); }
+      } catch (err) { console.error(err); showNotice("That photo wasn't added", err.message, { go: 'Choose another photo', onGo: () => $('#photoInput').click() }); }
     }
     updateEmptyClass();
     await saveCurrent();
@@ -2213,7 +2303,7 @@
       ev.preventDefault();
       snapshot();
       selSticker.remove(); deselectSticker(); updateEmptyClass(); scheduleSave();
-      showToast('sticker removed', true);
+      showToast('Sticker removed', true);
     }
     if ((ev.metaKey || ev.ctrlKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !typingInField && lastEdit === 'sticker' && stickerUndo.length) {
       ev.preventDefault();
@@ -2224,35 +2314,35 @@
   function moreMenu() {
     const paper = document.body.dataset.paper, theme = pref('theme', 'day');
     const folderRow = !canUseFolder
-      ? `<button data-pick="nofolder"><span class="grow">Save to a folder</span><span class="hint">needs Chrome</span></button>`
+      ? `<button data-pick="nofolder"><span class="grow">Save to a folder</span><span class="hint">Chrome or Edge only</span></button>`
       : folder && folderOK
-        ? `<button data-pick="folder"><span class="grow">Saving to “${esc(folder.name)}”</span><span class="hint">change</span></button>`
-        : `<button data-pick="folder"><span class="grow">Save to a folder…</span><span class="hint">recommended</span></button>`;
+        ? `<button data-pick="folder"><span class="grow">Saving to “${esc(folder.name)}”</span><span class="hint">change folder</span></button>`
+        : `<button data-pick="folder"><span class="grow">Choose a folder to save to…</span><span class="hint">recommended</span></button>`;
     let html = `<div class="menu">
-      <button data-pick="import"><span class="grow">Import old journals…</span></button>
-      <button data-pick="export"><span class="grow">Export PDF…</span></button>
+      <button data-pick="import"><span class="grow">Bring in old journals…</span></button>
+      <button data-pick="export"><span class="grow">Make a PDF…</span></button>
       <button data-pick="insights"><span class="grow">Insights</span><span class="hint">mood, trackers, people</span></button>
-      <hr><div class="lbl">Need a nudge?</div>
-      <button data-pick="guided"><span class="grow">Guided entry</span><span class="hint">3 questions</span></button>
-      <button data-pick="freewrite"><span class="grow">Free write</span><span class="hint">timed</span></button>
-      <hr><div class="lbl">Keep it safe</div>
+      <hr><div class="lbl">Help me start</div>
+      <button data-pick="guided"><span class="grow">Answer 3 questions</span><span class="hint">guided</span></button>
+      <button data-pick="freewrite"><span class="grow">Write against a timer</span><span class="hint">free write</span></button>
+      <hr><div class="lbl">Backups and privacy</div>
       ${folderRow}
-      <button data-pick="backup"><span class="grow">Download a backup (.zip)</span></button>
-      <button data-pick="shrink"><span class="grow">Shrink existing photos…</span></button>
-      ${vaultMeta ? `<button data-pick="lock"><span class="grow">Passcode lock</span><span class="hint">on</span></button><button data-pick="locknow"><span class="grow">Lock now</span></button>`
-        : `<button data-pick="lock"><span class="grow">Passcode lock…</span><span class="hint">off</span></button>`}
-      <button data-pick="restore"><span class="grow">Restore from backup…</span></button>
+      <button data-pick="backup"><span class="grow">Download a backup</span></button>
+      <button data-pick="shrink"><span class="grow">Make photos smaller…</span></button>
+      ${vaultMeta ? `<button data-pick="lock"><span class="grow">Passcode settings…</span><span class="hint">on</span></button><button data-pick="locknow"><span class="grow">Lock Inkwell now</span></button>`
+        : `<button data-pick="lock"><span class="grow">Set a passcode…</span><span class="hint">off</span></button>`}
+      <button data-pick="restore"><span class="grow">Restore a backup…</span></button>
       <hr><div class="lbl">Journals</div>`;
     for (const j of state.journals) html += `<button data-pick="editj:${j.id}"><span class="jd" style="background:${j.color}"></span><span class="grow">${esc(j.name)}</span><span class="hint">edit</span></button>`;
-    html += `<button data-pick="newj">＋ <span class="grow">New journal…</span></button>
+    html += `<button data-pick="newj">＋ <span class="grow">Add a journal…</span></button>
       <hr><div class="lbl">Paper</div>
-      <button data-pick="paper:lined" class="${paper === 'lined' ? 'on' : ''}">lined</button>
-      <button data-pick="paper:dots" class="${paper === 'dots' ? 'on' : ''}">dotted</button>
-      <button data-pick="paper:plain" class="${paper === 'plain' ? 'on' : ''}">plain</button>
-      <hr><div class="lbl">Desk lamp</div>
-      <button data-pick="theme:day" class="${theme === 'day' ? 'on' : ''}">day</button>
-      <button data-pick="theme:night" class="${theme === 'night' ? 'on' : ''}">night desk</button>
-      <button data-pick="theme:auto" class="${theme === 'auto' ? 'on' : ''}">match my Mac</button>
+      <button data-pick="paper:lined" class="${paper === 'lined' ? 'on' : ''}">Lined</button>
+      <button data-pick="paper:dots" class="${paper === 'dots' ? 'on' : ''}">Dotted</button>
+      <button data-pick="paper:plain" class="${paper === 'plain' ? 'on' : ''}">Plain</button>
+      <hr><div class="lbl">Light or dark</div>
+      <button data-pick="theme:day" class="${theme === 'day' ? 'on' : ''}">Light</button>
+      <button data-pick="theme:night" class="${theme === 'night' ? 'on' : ''}">Dark</button>
+      <button data-pick="theme:auto" class="${theme === 'auto' ? 'on' : ''}">Match this device</button>
       <hr><div class="lbl">Writing</div>
       <button data-pick="spell" class="${spellOn() ? 'on' : ''}"><span class="grow">Spell check</span><span class="hint">right-click a word</span></button></div>`;
     openPop($('#menuBtn'), html, v => {
@@ -2262,7 +2352,7 @@
       else if (v === 'insights') showInsights();
       else if (v === 'freewrite') openFreeWrite();
       else if (v === 'folder') connectFolder();
-      else if (v === 'nofolder') alert('Saving to a folder needs Chrome or Edge. In Safari, use “Download a backup” now and then and keep the .zip somewhere safe, like iCloud Drive.');
+      else if (v === 'nofolder') showNotice("This browser can't save to a folder", 'Download a backup now and then instead, or open Inkwell in Chrome or Edge.', { go: 'Download a backup', onGo: backup });
       else if (v === 'export') openExport();
       else if (v === 'backup') backup();
       else if (v === 'shrink') shrinkPhotos();
@@ -2273,7 +2363,7 @@
       else if (v.startsWith('editj:')) openJournalDialog(v.slice(6));
       else if (v.startsWith('paper:')) { document.body.dataset.paper = v.slice(6); setPref('paper', v.slice(6)); }
       else if (v.startsWith('theme:')) { setPref('theme', v.slice(6)); applyTheme(); }
-      else if (v === 'spell') { setPref('spell', spellOn() ? '0' : '1'); applySpell(); showToast(spellOn() ? 'spell check is on: right-click an underlined word for suggestions' : 'spell check is off'); }
+      else if (v === 'spell') { setPref('spell', spellOn() ? '0' : '1'); applySpell(); showToast(spellOn() ? 'Spell check is on. Right-click an underlined word to fix it.' : 'Spell check is off'); }
     }, { cls: 'menu-pop', alignRight: true });
     pop.style.padding = '0';
   }
@@ -2287,7 +2377,7 @@
       ? `<div class="word-grid">${WORDS.map((w, i) => `<button data-pick="word:${esc(w)}"><span data-stk="${esc(w)}" data-kind="word" data-tone="${i % 4}" style="--rot:${(i % 3) - 1}deg">${esc(w)}</span></button>`).join('')}</div>`
       : `<div class="stk-grid">${STICKERS[stickerTab].map(s => `<button data-pick="emoji:${s}" title="Add sticker">${s}</button>`).join('')}</div>`;
     openPop($('#stickerBtn'), `<div class="pop-title">sticker box</div><div class="tabs">${tabs}</div>${body}
-      <div class="pop-hint">stickers sit beside your words and text wraps around them. drag to move · click one for size, side &amp; "on top" mode.</div>`, v => {
+      <div class="pop-hint">Drag a sticker to move it. Click it to change its size or side.</div>`, v => {
       if (v.startsWith('tab:')) { stickerTab = v.slice(4); stickerPicker(true); return; }
       const i = v.indexOf(':');
       insertSticker(v.slice(0, i), v.slice(i + 1));
@@ -2301,12 +2391,13 @@
     const list = kind === 'mood' ? MOODS : WEATHER;
     const cur = e[kind];
     openPop($(kind === 'mood' ? '#moodBtn' : '#weatherBtn'),
-      `<div class="pop-title">${kind === 'mood' ? 'how are you feeling?' : "what's the weather?"}</div>
+      `<div class="pop-title">${kind === 'mood' ? 'How are you feeling?' : "What's the weather?"}</div>
        <div class="pick-grid">${list.map(([k, em]) => `<button data-pick="${k}" class="${k === cur ? 'on' : ''}"><b>${em}</b>${k}</button>`).join('')}</div>
-       ${cur ? '<button class="pick-clear" data-pick="">remove stamp</button>' : ''}`, async v => {
+       ${cur ? '<button class="pick-clear" data-pick="">Remove ${kind}</button>' : ''}`, async v => {
       e[kind] = v || null;
       closePop();
       renderStamps(e);
+      if (v) settle($(kind === 'mood' ? '#moodBtn' : '#weatherBtn').firstElementChild);
       await saveCurrent();
     });
   }
@@ -2338,6 +2429,7 @@
     updateEmptyClass();
     saveCurrent();
     selectSticker(s);
+    settle(s);
   }
   const toolbar = $('#toolbar');
   function selectSticker(s) {
@@ -2362,7 +2454,7 @@
       const a = b.dataset.act;
       b.classList.toggle('on', a === 'size-' + s.dataset.size || (s.dataset.mode === 'wrap' && a === s.dataset.side));
       if (a === 'left' || a === 'right') b.hidden = s.dataset.mode === 'top';
-      if (a === 'mode') b.textContent = s.dataset.mode === 'top' ? '◎ on top' : '≋ wraps text';
+      if (a === 'mode') b.textContent = s.dataset.mode === 'top' ? 'Wrap text around it' : 'Float over text';
     });
   }
 
@@ -2399,7 +2491,56 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, undo ? 6000 : 2600);
   }
-  function hideToast() { $('#toast').hidden = true; }
+  function hideToast() { clearTimeout(toastTimer); $('#toast').hidden = true; }
+  // Work that takes a while: this message stays until showToast, showNotice or hideToast replaces it.
+  function showBusy(msg) { showToast(msg); clearTimeout(toastTimer); }
+  // Something went wrong: what happened, what to do next, and a button that does it. Stays until dealt with.
+  let noticeKind = '';
+  function showNotice(title, text, { go = '', onGo = null, kind = '' } = {}) {
+    hideToast();
+    noticeKind = kind;
+    $('#noticeTitle').textContent = title; $('#noticeText').textContent = text;
+    $('#noticeGo').textContent = go; $('#noticeGo').hidden = !go;
+    $('#noticeGo').onclick = () => { hideNotice(); if (onGo) onGo(); };
+    $('#notice').hidden = false;
+  }
+  function hideNotice(kind) { if (!kind || kind === noticeKind) { $('#notice').hidden = true; noticeKind = ''; } }
+  $('#noticeClose').onclick = () => hideNotice();
+  // A question whose buttons say what they do. Resolves true only for the "yes" button; Esc means no.
+  let askQueue = Promise.resolve();
+  function askFirst(title, text, yes, no = 'Cancel') {
+    const run = () => new Promise(res => {
+      const d = $('#askDialog');
+      const finish = yes => { d.close(); res(yes); };
+      $('#askTitle').textContent = title; $('#askText').textContent = text;
+      $('#askYes').textContent = yes; $('#askNo').textContent = no;
+      $('#askYes').onclick = () => finish(true);
+      $('#askNo').onclick = () => finish(false);
+      d.oncancel = ev => { ev.preventDefault(); finish(false); };
+      d.showModal(); $('#askNo').focus();
+    });
+    return (askQueue = askQueue.then(run, run));
+  }
+  // Errors in words that help. The technical detail goes to the console.
+  function plainError(err) {
+    const m = String((err && err.message) || err || '');
+    if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(m)) return "You're offline, or the connection dropped. Check your internet, then try again.";
+    if (err && err.name === 'TimeoutError') return 'Google Drive took too long to answer. Try again in a minute.';
+    if (err && err.status === 403) return "Google Drive refused. Your Drive may be full, or Inkwell may not have permission. Check your Drive storage, then sign in again.";
+    if (err && err.status) return `Google Drive had a problem (code ${err.status}). Try again in a few minutes.`;
+    if (err && err.name === 'QuotaExceededError') return 'This device is out of storage space. Free some up, then try again.';
+    return 'Something unexpected happened. Try again. If it keeps happening, reload the page.';
+  }
+  // An error beside the field it belongs to. It clears as soon as you change the field; what you typed stays.
+  function fieldError(input, msg) {
+    if (!input) return;
+    let el = document.getElementById(input.id + 'Err');
+    if (!el) { el = document.createElement('span'); el.id = input.id + 'Err'; el.className = 'field-err'; el.setAttribute('role', 'alert'); input.after(el); }
+    el.textContent = msg || '';
+    if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', el.id); input.focus(); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+  }
+  ['input', 'change'].forEach(t => document.addEventListener(t, ev => { if (ev.target.getAttribute && ev.target.getAttribute('aria-invalid')) fieldError(ev.target, ''); }));
   $('#toastUndo').onclick = () => undoSticker();
   function toggleMode(s) {
     const cr = content.getBoundingClientRect(), r = s.getBoundingClientRect();
@@ -2431,7 +2572,7 @@
     else if (a === 'left' || a === 'right') s.dataset.side = a;
     else if (a === 'mode') toggleMode(s);
     else if (a === 'tilt') { const steps = [-8, -4, 0, 4, 8]; const i = steps.indexOf(Number(s.dataset.rot)); s.dataset.rot = String(steps[(i + 1) % steps.length]); }
-    else if (a === 'del') { s.remove(); deselectSticker(); updateEmptyClass(); scheduleSave(); showToast('sticker removed', true); return; }
+    else if (a === 'del') { s.remove(); deselectSticker(); updateEmptyClass(); scheduleSave(); showToast('Sticker removed', true); return; }
     decorateStickers(content, true);
     scheduleSave();
     showStickerBar(s);
@@ -2499,37 +2640,39 @@
     $('#journalName').value = j ? j.name : '';
     const color = j ? j.color : COLORS[state.journals.length % COLORS.length];
     $('#swatches').innerHTML = COLORS.map(c => `<label style="background:${c}"><input type="radio" name="jcolor" value="${c}" ${c === color ? 'checked' : ''}><span></span></label>`).join('');
-    $('#journalDelete').hidden = !j;
+    $('#journalDelete').hidden = !j || state.journals.length === 1;
+    $('#journalSave').textContent = j ? 'Save changes' : 'Create journal';
+    fieldError($('#journalName'), '');
     $('#journalDialog').showModal();
     $('#journalName').focus();
   }
   async function saveJournal(ev) {
     ev.preventDefault();
     const name = $('#journalName').value.trim();
-    if (!name) return;
+    if (!name) { fieldError($('#journalName'), 'Type a name for this journal.'); return; }
     const color = (document.querySelector('input[name=jcolor]:checked') || {}).value || COLORS[0];
     let j = editingJournalId ? journalById(editingJournalId) : null;
     const isNew = !j;
-    if (j) { j.name = name; j.color = color; }
-    else { j = { id: uid(), name, color, createdAt: Date.now() }; state.journals.push(j); }
-    await dbPut('journals', j);
+    const next = isNew ? { id: uid(), name, color, createdAt: Date.now() } : { ...j, name, color };
+    try { await dbPut('journals', next); } catch (err) { console.error(err); fieldError($('#journalName'), "This didn't save. " + plainError(err)); return; }
+    if (isNew) { j = next; state.journals.push(j); } else Object.assign(j, next);
     $('#journalDialog').close();
     if (isNew) {
       state.journalFilter = j.id; // jump into the new journal so new entries land there
       state.lastJournalId = j.id;
       if (!current()) showEmpty();
-      showToast(`“${name}” created · you're in it now`);
-    } else showToast('journal saved');
+      showToast(`“${name}” is ready. New entries go in it now.`);
+    } else showToast(`Changes to “${name}” saved.`);
     if (current()) fillJournalSelect(current());
     renderAll();
   }
   async function deleteJournal() {
     const j = journalById(editingJournalId);
     if (!j) return;
-    if (state.journals.length === 1) { alert("You can't delete your only journal. Create another one first."); return; }
+    if (state.journals.length === 1) return; // the button is hidden for your only journal
     const mine = state.entries.filter(e => e.journalId === j.id);
-    const msg = mine.length ? `Delete "${j.name}" and its ${mine.length} ${mine.length === 1 ? 'entry' : 'entries'}? This cannot be undone.` : `Delete "${j.name}"?`;
-    if (!confirm(msg)) return;
+    const many = `${mine.length} ${mine.length === 1 ? 'entry' : 'entries'}`;
+    if (!(await askFirst(`Delete “${j.name}”?`, mine.length ? `The ${many} inside will be deleted too. You can't undo this.` : 'This journal has no entries in it.', mine.length ? `Delete journal and ${many}` : 'Delete journal', 'Keep it'))) return;
     clearTimeout(saveTimer); saveTimer = null;
     await deletePhotosFor(mine.map(e => e.id));
     for (const e of mine) await dbDel('entries', e.id);
@@ -2562,7 +2705,7 @@
   }
   // Remember which quick range was used and recompute it each time, so newer entries aren't left out.
   let exportRange = 'all';
-  ['#exFrom', '#exTo'].forEach(s => $(s).addEventListener('input', () => { exportRange = 'custom'; }));
+  $('#exRange').addEventListener('change', ev => { if (ev.target.value === 'custom') { exportRange = 'custom'; updateExportCount(); $('#exFrom').focus(); } else setRange(ev.target.value); });
   function exportSelection() {
     const from = $('#exFrom').value, to = $('#exTo').value;
     const js = new Set([...document.querySelectorAll('#exJournals input:checked')].map(i => i.value));
@@ -2570,23 +2713,31 @@
       .filter(e => js.has(e.journalId) && !isEmptyEntry(e) && dayKey(e.date) >= from && dayKey(e.date) <= to)
       .sort(oldestFirst);
   }
+  // The first thing that needs fixing, as [field, message], or null.
+  function exportProblem() {
+    const from = $('#exFrom'), to = $('#exTo');
+    if (!from.value) return [from, 'Choose a first day.'];
+    if (!to.value) return [to, 'Choose a last day.'];
+    if (from.value > to.value) return [to, 'The last day is before the first day. Choose a later one.'];
+    if (!document.querySelector('#exJournals input:checked')) return [$('#exJournals'), 'Tick at least one journal.'];
+    if (!exportSelection().length) return [$('#exRange'), exportRange === 'all' ? 'No entries here yet. Write one first, then come back.' : 'No entries in these dates. Choose a longer time.'];
+    return null;
+  }
+  const clearExportErrors = () => ['#exFrom', '#exTo', '#exJournals', '#exRange'].forEach(k => fieldError($(k), ''));
   function updateExportCount() {
-    const from = $('#exFrom').value, to = $('#exTo').value;
-    let msg, ok = false;
-    if (!from || !to) msg = 'pick a start and end date.';
-    else if (from > to) msg = 'the start date is after the end date.';
-    else {
-      const n = exportSelection().length;
-      ok = n > 0;
-      msg = n ? `${n} ${n === 1 ? 'entry' : 'entries'} will be printed, oldest first.` : 'no entries in this range.';
-    }
-    $('#exCount').textContent = msg;
-    $('#exportGo').disabled = !ok;
+    clearExportErrors();
+    $('#exDates').hidden = exportRange !== 'custom';
+    $('#exRange').value = exportRange;
+    const n = exportProblem() ? 0 : exportSelection().length;
+    $('#exCount').textContent = n ? `${n} ${n === 1 ? 'entry' : 'entries'}, oldest first` : '';
   }
   async function openExport() {
     await flushSave();
+    const off = new Set([...document.querySelectorAll('#exJournals input:not(:checked)')].map(i => i.value)); // keep what you unticked last time
+    $('#exJournalsWrap').hidden = state.journals.length < 2;
+    if (state.journals.length < 2) off.clear();
     $('#exJournals').innerHTML = state.journals.map(j =>
-      `<label><input type="checkbox" value="${j.id}" checked><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${j.color}"></span>${esc(j.name)}</label>`).join('');
+      `<label><input type="checkbox" value="${j.id}" ${off.has(j.id) ? '' : 'checked'}><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${j.color}"></span>${esc(j.name)}</label>`).join('');
     if (exportRange === 'custom' && $('#exFrom').value) updateExportCount(); else setRange(exportRange);
     $('#exportDialog').showModal();
   }
@@ -2665,19 +2816,23 @@
   }
   async function runExport(ev) {
     ev.preventDefault();
-    const entries = exportSelection();
-    if (!entries.length) return;
+    const problem = exportProblem();
+    if (problem) { clearExportErrors(); fieldError(...problem); return; }
+    const entries = exportSelection(), extras = $('#exExtras').checked;
     const opts = {
       entries,
       layout: (document.querySelector('input[name=layout]:checked') || {}).value || 'book',
-      photos: $('#exPhotos').checked,
-      stickers: $('#exStickers').checked,
-      notes: $('#exNotes').checked,
+      photos: extras,
+      stickers: extras,
+      notes: extras,
       title: $('#exTitle').value.trim() || 'My Journal',
       from: $('#exFrom').value, to: $('#exTo').value,
     };
     $('#exportDialog').close();
-    await buildPrint(opts);
+    showBusy(`Preparing ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} for your PDF…`);
+    try { await buildPrint(opts); }
+    catch (err) { console.error(err); $('#printArea').innerHTML = ''; showNotice("Your PDF wasn't made", 'Your entries are fine. Try again with fewer entries, or without photos.', { go: 'Change the PDF settings', onGo: openExport }); return; }
+    hideToast();
     const oldTitle = document.title;
     document.title = `${opts.title} ${opts.from} to ${opts.to}`; // default PDF filename
     const done = () => { document.title = oldTitle; $('#printArea').innerHTML = ''; window.removeEventListener('afterprint', done); };
@@ -2716,6 +2871,11 @@
 
   // Backups are a .zip: inkwell-journal.json + a photos/ folder (much lighter than one giant text file).
   async function backup() {
+    try { await makeBackup(); }
+    catch (err) { console.error(err); showNotice("Your backup didn't download", 'Your journal is fine. ' + plainError(err), { go: 'Try again', onGo: backup }); }
+  }
+  async function makeBackup() {
+    showBusy('Putting your backup together…');
     await flushSave();
     const data = journalData();
     const json = JSON.stringify(data);
@@ -2727,10 +2887,9 @@
       const rec = await dbGet('photos', p.id);
       if (rec) files.push({ name: p.file, blob: vaultKey ? new Blob([await encBytes(new Uint8Array(await rec.blob.arrayBuffer()))]) : rec.blob });
     }
-    showToast('packing your backup…');
     const zip = await makeZip(files);
     download(zip, `inkwell-backup-${toDateKey(new Date())}.zip`);
-    showToast(`backup saved · ${data.entries.length} entries, ${files.length - 1} photos`);
+    showToast(`Backup downloaded: ${data.entries.length} ${data.entries.length === 1 ? 'entry' : 'entries'}, ${files.length - 1} ${files.length === 2 ? 'photo' : 'photos'}. Look in your Downloads folder.`);
   }
 
   // Re-save photos taken in with older, bigger settings at today's smaller size.
@@ -2739,11 +2898,12 @@
     await flushSave();
     const scanIds = new Set(state.entries.flatMap(e => e.scans || []));
     const ids = [...new Set(state.entries.flatMap(photoIdsOf))];
-    if (!ids.length) { alert('There are no photos to shrink yet.'); return; }
-    if (!confirm(`Re-save your ${ids.length} ${ids.length === 1 ? 'photo' : 'photos'} at the smaller size? They'll look the same on screen and in PDFs; this trims detail you can't see. It can't be undone, so download a backup first if you want one.`)) return;
+    if (!ids.length) { showToast('You have no photos yet, so there is nothing to make smaller.'); return; }
+    const many = `${ids.length} ${ids.length === 1 ? 'photo' : 'photos'}`;
+    if (!(await askFirst(`Make ${many} smaller?`, "They'll look the same on screen and in PDFs, and take up less space. You can't undo this, so download a backup first if you want the originals.", `Make ${many} smaller`))) return;
     let before = 0, after = 0, changed = 0;
     for (const [i, id] of ids.entries()) {
-      showToast(`shrinking photos… ${i + 1} of ${ids.length}`);
+      showBusy(`Making photos smaller: ${i + 1} of ${ids.length}…`);
       const rec = await dbGet('photos', id);
       if (!rec) continue;
       before += rec.blob.size;
@@ -2764,7 +2924,7 @@
     queueFolderSave(true);
     if (current()) { hydratePhotos(content); renderScans(); }
     renderList();
-    showToast(changed ? `photos now take ${mb(after)} instead of ${mb(before)}` : `your photos are already small (${mb(before)} total)`);
+    showToast(changed ? `Done. Your photos now take up ${mb(after)} instead of ${mb(before)}.` : `Your photos are already small (${mb(before)} in all), so nothing changed.`);
   }
 
   // Shared by zip backups, old .json backups and the journal folder.
@@ -2814,20 +2974,22 @@
     if (!journalById(state.journalFilter)) state.journalFilter = 'all';
     return added;
   }
+  const badBackup = () => showNotice("That file isn't an Inkwell backup", 'Nothing was changed. Look for a file named “inkwell-backup” or “inkwell-journal”, with a date.', { go: 'Choose another file', onGo: () => $('#restoreInput').click() });
   async function restore(file) {
+    showBusy('Reading your backup…');
     let data, getBlob, lockedWith = null, snapshot = false;
     try {
       if (/\.zip$/i.test(file.name) || (/zip/.test(file.type) && !/gzip/.test(file.type) && !/\.gz$/i.test(file.name))) {
         const z = await readZip(file);
         const lockedEnt = z.entries.get(JOURNAL_LOCKED);
         const j = lockedEnt || z.entries.get('inkwell-journal.json') || [...z.entries.values()].find(x => /inkwell-journal\.json$/.test(x.name));
-        if (!j) { alert("That zip isn't an inkwell backup."); return; }
+        if (!j) { badBackup(); return; }
         let key = null;
         if (lockedEnt) {
           const wrapper = JSON.parse(await (await z.read(lockedEnt)).text());
           const opened = await openLockedFile(wrapper,
-            { title: 'locked backup', sub: 'this backup was locked with a passcode. enter it (or its recovery key) to restore it.' });
-          if (!opened) return;
+            { title: 'locked backup', sub: 'This backup has a passcode. Enter it, or its recovery key, to bring back your entries.' });
+          if (!opened) { hideToast(); return; }
           data = opened.data; key = opened.key; lockedWith = { meta: wrapper.lock, key };
         } else data = JSON.parse(await (await z.read(j)).text());
         getBlob = async p => {
@@ -2843,26 +3005,30 @@
         snapshot = gz || /^inkwell-journal/i.test(file.name);
         if (data && data.locked && data.lock) {
           const opened = await openLockedFile(data,
-            { title: 'locked backup', sub: 'this copy was locked with a passcode. enter it (or its recovery key) to restore it.' });
-          if (!opened) return;
+            { title: 'locked backup', sub: 'This copy has a passcode. Enter it, or its recovery key, to bring back your entries.' });
+          if (!opened) { hideToast(); return; }
           lockedWith = { meta: data.lock, key: opened.key };
           data = opened.data;
         }
         getBlob = async p => typeof p.data === 'string' && p.data.startsWith('data:image/') ? dataURLToBlob(p.data) : null;
       }
-    } catch (_) { alert("That file isn't a valid backup."); return; }
-    if (data.app !== 'inkwell' || !Array.isArray(data.entries) || !Array.isArray(data.journals)) { alert("That file isn't an inkwell backup."); return; }
+    } catch (err) { console.error(err); badBackup(); return; }
+    if (data.app !== 'inkwell' || !Array.isArray(data.entries) || !Array.isArray(data.journals)) { badBackup(); return; }
     // Daily copies are older snapshots of this same journal: never let one undo a later edit.
-    if (!confirm(snapshot
-      ? `Restore ${data.entries.length} entries in ${data.journals.length} journals from this copy? Entries you don't have come back; ones you've edited since keep your newer version.`
-      : `Restore ${data.entries.length} entries in ${data.journals.length} journals? Entries already here are kept; ones with the same ID are replaced by the backup copy.`)) return;
+    hideToast();
+    const many = `${data.entries.length} ${data.entries.length === 1 ? 'entry' : 'entries'}`;
+    if (!(await askFirst(`Bring back ${many}?`, snapshot
+      ? "Anything missing comes back. Entries you've changed since then keep your newer version."
+      : 'Everything already here stays. If an entry is in both places, the version in the backup replaces the one here.', `Bring back ${many}`))) return;
+    showBusy('Bringing back your entries…');
     await flushSave();
-    const added = await restoreData(data, getBlob, { keepNewer: snapshot });
+    let added;
+    try { added = await restoreData(data, getBlob, { keepNewer: snapshot }); }
+    catch (err) { console.error(err); await loadState().catch(() => {}); renderAll(); showNotice("Not everything came back", plainError(err) + ' Whatever came back before that is kept, and trying again is safe.', { go: 'Choose the backup again', onGo: () => $('#restoreInput').click() }); return; }
     if (lockedWith && !vaultMeta) await adoptLock(lockedWith.meta, lockedWith.key); // a locked backup stays locked
     showEmpty();
     renderAll();
-    alert(!snapshot ? 'Backup restored.'
-      : added ? `Restored ${added} ${added === 1 ? 'entry' : 'entries'}.` : 'Nothing to restore: everything in that copy is already here.');
+    showToast(added ? `${added} ${added === 1 ? 'entry is' : 'entries are'} back in your list.` : 'Everything in that backup is already here, so nothing changed.');
   }
 
   // ---------- Scanned pages ----------
@@ -2889,32 +3055,34 @@
     const id = scans[scanIndex], img = $('#scanImg');
     img.dataset.photoId = id;
     photoURL(id).then(u => { if (img.dataset.photoId === id) { if (u) img.src = u; else img.removeAttribute('src'); } });
-    $('#scanCount').textContent = scans.length > 1 ? `page ${scanIndex + 1} of ${scans.length}` : 'scanned page';
+    $('#scanCount').textContent = scans.length > 1 ? `Page ${scanIndex + 1} of ${scans.length}` : 'Scanned page';
     $('#scanPrev').hidden = $('#scanNext').hidden = scans.length < 2;
     $('#scanPrev').disabled = scanIndex === 0;
     $('#scanNext').disabled = scanIndex === scans.length - 1;
     $('#scanSide').hidden = !roomy;
-    $('#scanSide').textContent = $('#editor').classList.contains('side-scan') ? '▭ stack' : '◧ side by side';
+    $('#scanSide').textContent = $('#editor').classList.contains('side-scan') ? 'Show page above' : 'Show side by side';
   }
   async function addScans(files) {
     const e = current();
     if (!e) return;
     const list = [...files].filter(f => isImageFile(f) || isPdfFile(f));
-    let added = 0;
+    let added = 0, failed = null;
     const keep = async blob => { const id = uid(); await dbPut('photos', { id, entryId: e.id, blob }); e.scans = [...(e.scans || []), id]; added++; };
     for (const f of list) {
       try {
         if (isPdfFile(f)) {
-          showToast(`opening ${f.name}…`);
+          showBusy(`Opening ${f.name}…`);
           const pdf = await openPdf(f);
-          for (let n = 1; n <= pdf.numPages; n++) { showToast(`adding page ${n} of ${pdf.numPages}…`); await keep((await renderPdfPage(pdf, n)).blob); }
+          for (let n = 1; n <= pdf.numPages; n++) { showBusy(`Adding page ${n} of ${pdf.numPages}…`); await keep((await renderPdfPage(pdf, n)).blob); }
           pdf.destroy();
         } else await keep(await resizeImage(f, SCAN.max, f.name, SCAN.q));
-      } catch (err) { alert(err.message || `Couldn't read ${f.name}.`); }
+      } catch (err) { console.error(err); failed = [f.name, /PDF reader|browser can't open/.test(err.message) ? err.message : `“${f.name}” may be damaged or locked with a password. Try saving it again, then add it once more.`]; }
     }
+    if (failed) showNotice("One of those pages wasn't added", failed[1], { go: 'Choose another file', onGo: () => $('#scanInput').click() });
+    else if (added) showToast(added === 1 ? 'Page added. Type what it says below it.' : `${added} pages added. Type what they say below.`);
     if (!added) return;
     scanIndex = e.scans.length - added;
-    content.dataset.placeholder = 'type what the page says…';
+    content.dataset.placeholder = 'Type what the page says…';
     renderScans();
     renderNotes();
     updateEmptyClass();
@@ -2956,11 +3124,11 @@
       sel.removeAllRanges();
     }
     e.notes = [...(e.notes || []), { id, text: '', createdAt: Date.now() }];
-    renderNotes();
+    redrawNotes();
     scheduleSave();
     const ta = $(`#marginNotes .mnote[data-note="${id}"] textarea`);
     if (ta) ta.focus({ preventScroll: false });
-    if (!anchored) showToast('note added for the whole entry · select text first to highlight a passage');
+    if (!anchored) showToast('Note added for the whole entry. To mark certain words, select them first.');
   }
   function noteOrder(e) {
     const marks = [...content.querySelectorAll('mark[data-note]')];
@@ -2982,7 +3150,7 @@
     box.classList.toggle('foot', !wide);
     box.innerHTML = (wide ? '' : '<div class="foot-title">margin notes</div>') + order.map((n, i) => {
       const anchored = !!content.querySelector(`mark[data-note="${n.id}"]`);
-      return `<div class="mnote" data-note="${n.id}"><div class="mnote-head"><span class="n">${i + 1}</span><span class="when">${anchored ? '' : 'about this entry · '}${esc(fmt(new Date(n.createdAt), { month: 'short', day: 'numeric', year: 'numeric' }))}</span><button type="button" data-del-note="${n.id}" title="Delete note">✕</button></div><textarea rows="1" data-spell placeholder="write a note…">${esc(n.text)}</textarea></div>`;
+      return `<div class="mnote" data-note="${n.id}"><div class="mnote-head"><span class="n">${i + 1}</span><span class="when">${anchored ? '' : 'About this entry · '}${esc(fmt(new Date(n.createdAt), { month: 'short', day: 'numeric', year: 'numeric' }))}</span><button type="button" data-del-note="${n.id}" title="Delete note">✕</button></div><textarea rows="1" data-spell placeholder="Write a note…">${esc(n.text)}</textarea></div>`;
     }).join('');
     box.querySelectorAll('textarea').forEach(fitArea);
     positionNotes();
@@ -3008,14 +3176,18 @@
       if (marks !== lastMarks) { lastMarks = marks; renderNotes(); } else positionNotes();
     });
   }
+  const redrawNotes = () => redraw($('#marginNotes'), '.mnote', el => el.dataset.note, renderNotes);
   function deleteNote(id, silent) {
     const e = current(), n = noteById(e, id);
     if (!n) return;
-    if (!silent && n.text.trim() && !confirm('Delete this note? The highlighted words stay, just without the highlight.')) return;
+    if (!silent && n.text.trim()) {
+      askFirst('Delete this note?', 'The words you highlighted stay in your entry.', 'Delete note', 'Keep it').then(yes => { if (yes && current() === e) deleteNote(id, 'sure'); });
+      return;
+    }
     content.querySelectorAll(`mark[data-note="${id}"]`).forEach(m => m.replaceWith(...m.childNodes));
     content.normalize();
     e.notes = e.notes.filter(x => x.id !== id);
-    renderNotes();
+    redrawNotes();
     scheduleSave();
   }
   const hotNote = (id, on) => {
@@ -3030,7 +3202,7 @@
     const tail = new DataView(await file.slice(size - tailLen).arrayBuffer());
     let eocd = -1;
     for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) throw new Error("That doesn't look like a .zip file.");
+    if (eocd < 0) throw new Error("That file isn't a .zip file.");
     let count = tail.getUint16(eocd + 10, true), cdSize = tail.getUint32(eocd + 12, true), cdOff = tail.getUint32(eocd + 16, true);
     if (cdOff === 0xFFFFFFFF || count === 0xFFFF) { // zip64 (very large exports)
       const loc = eocd - 20;
@@ -3124,11 +3296,11 @@
     const b = $('#folderBanner');
     let html = '';
     if (folderError && /locked/.test(folderError)) {
-      html = `<div>${esc(folderError)}. unlock it to keep saving there.</div><div class="acts"><button type="button" class="key wide" data-folder="unlock">unlock folder</button></div>`;
+      html = `<div><b>Your journal folder is locked.</b> It has a passcode this browser doesn't know yet. Your writing is still saved here.</div><div class="acts"><button type="button" class="key wide" data-folder="unlock">Enter its passcode</button></div>`;
     } else if (folderError) {
-      html = `<div>couldn't save to your journal folder: ${esc(folderError)}</div><div class="acts"><button type="button" class="key wide" data-folder="connect">choose the folder again</button></div>`;
+      html = `<div><b>Your journal folder isn't being updated.</b> It may have been moved, renamed or deleted. Your writing is still saved in this browser.</div><div class="acts"><button type="button" class="key wide" data-folder="connect">Choose the folder again</button></div>`;
     } else if (!canUseFolder && !cloudOn) {
-      html = pref('folderTipHidden', '') ? '' : `<div>your journal lives only in this browser, so clearing browsing data erases it. back up from the ⋯ menu now and then, or open inkwell in <b>Chrome</b> to save it to a folder automatically.</div><div class="acts"><button type="button" class="later" data-folder="hide">got it</button></div>`;
+      html = pref('folderTipHidden', '') ? '' : `<div>Your journal is kept only in this browser. Clearing your browsing data would erase it, so download a backup now and then from the ⋯ menu.</div><div class="acts"><button type="button" class="later" data-folder="hide">Hide this reminder</button></div>`;
     }
     // Not connected (or needs reconnecting after a Chrome restart): no banner on purpose.
     // Click the inkbottle, or type "connect" in search and press Enter.
@@ -3146,8 +3318,8 @@
       renderFolderBanner();
       await saveToFolder();
       setSaveStatus('saved');
-      showToast(`saving to “${h.name}” automatically`);
-    } catch (err) { if (err.name !== 'AbortError') alert("Couldn't use that folder: " + err.message); }
+      showToast(`Done. Inkwell now saves to “${h.name}” as you write.`);
+    } catch (err) { if (err.name !== 'AbortError') { console.error(err); showNotice("Inkwell can't save to that folder", 'Choose a different folder, or make a new one just for your journal.', { go: 'Choose another folder', onGo: () => connectFolder(ask) }); } }
   }
   async function reconnectFolder() {
     if (!folder) return connectFolder();
@@ -3168,7 +3340,7 @@
       const retired = new Set((await kvGet('retiredLocks').catch(() => null)) || []);
       // A copy locked with a lock you turned off here: it'll simply be replaced with a readable copy.
       if (!prompt && retired.has(lockId) && !otherKeys.has(lockId)) return { retired: true };
-      const opened = await openLockedFile(wrapper, prompt && { title: 'unlock your journal folder', sub: 'this folder was locked with a passcode. enter it (or your recovery key) to open it.' });
+      const opened = await openLockedFile(wrapper, prompt && { title: 'unlock your journal folder', sub: 'This folder has a passcode. Enter it, or your recovery key, to open it.' });
       if (!opened) return { locked: true };
       if (!vaultMeta && !retired.has(lockId)) await adoptLock(wrapper.lock, opened.key); // e.g. after clearing browsing data: the lock comes back on
       return opened;
@@ -3299,7 +3471,7 @@
       renderAll();
       if (reopen && current()) openEntry(state.currentId);
     }
-    if (copies) showToast(copies === 1 ? 'an entry was changed in two places, so both versions were kept' : `${copies} entries were changed in two places, so both versions were kept`);
+    if (copies) showToast(copies === 1 ? 'One entry was changed on two devices. Both versions are here; look for “(other copy)”.' : `${copies} entries were changed on two devices. Both versions are here; look for “(other copy)”.`);
     saveBase(place);
     return { pulled: pulled + copies, hold };
   }
@@ -3313,10 +3485,12 @@
     const have = new Set(state.entries.map(e => e.id));
     const lost = data.entries.filter(e => e && !have.has(String(e.id)) && !goneHere(e)), missing = lost.length;
     if (!missing) return;
-    if (ask && !confirm(`Your journal folder has ${missing} ${missing === 1 ? 'entry' : 'entries'} that aren't in this browser yet. Load ${missing === 1 ? 'it' : 'them'} now?`)) return;
+    const many = `${missing} ${missing === 1 ? 'entry' : 'entries'}`;
+    if (ask && !(await askFirst(`Bring in ${many}?`, 'Your journal folder has writing that isn\'t in this browser yet.', `Bring in ${many}`, 'Not now'))) return;
+    if (missing > 5) showBusy(`Bringing in ${many}…`);
     await restoreData({ ...data, entries: lost }, ph => readFolderPhoto(ph, res.key), { onlyMissing: true });
     renderAll();
-    showToast(`loaded ${missing} ${missing === 1 ? 'entry' : 'entries'} from your folder`);
+    showToast(`${many} brought in from your folder.`);
   }
   function queueFolderSave(soon) {
     if (!folder || !folderOK) return;
@@ -3428,7 +3602,7 @@
       }
       if (folderError) { folderError = ''; renderFolderBanner(); }
     } catch (err) {
-      if (err.name === 'NotAllowedError') { folderOK = false; } else folderError = err.message || String(err);
+      if (err.name === 'NotAllowedError') { folderOK = false; } else { console.error(err); folderError = err.message || String(err); }
       renderFolderBanner();
       setSaveStatus('saved');
     }
@@ -3439,7 +3613,7 @@
   async function quietConnect() {
     const m = $('#logoMark');
     m.classList.remove('dip'); void m.getBBox(); m.classList.add('dip');
-    if (!canUseFolder) { if (cloudOn) return cloudConnect(); alert('Saving to a folder needs Chrome or Edge.'); return; }
+    if (!canUseFolder) { if (cloudOn) return cloudConnect(); showNotice("This browser can't save to a folder", 'Open Inkwell in Chrome or Edge to do that.'); return; }
     // On a computer: one click connects the journal folder (and, online, Google sync too).
     // Chrome asks for the folder synchronously from the click; sign-in needs the click as well,
     // so when signed out we only open the sign-in popup if the click is still "fresh".
@@ -3458,12 +3632,12 @@
     if (ok) { await offerFolderEntries(false); queueFolderSave(true); setSaveStatus('saved'); }
     if (cloudOn) {
       if (needSignIn && !(navigator.userActivation ? navigator.userActivation.isActive : true)) {
-        showToast(ok ? `connected to “${folder.name}” ✓ · click the inkbottle once more to sync` : 'click the inkbottle once more to sync');
+        showToast(ok ? `Your folder is connected. Tap the inkbottle once more to sync your other devices.` : 'Tap the inkbottle once more to sync.');
         return;
       }
-      return cloudConnect(ok ? `“${folder.name}” ✓ · ` : '');
+      return cloudConnect();
     }
-    showToast(ok ? `connected to “${folder.name}” ✓` : 'not connected');
+    showToast(ok ? `Connected to “${folder.name}”. Your entries are up to date.` : 'No folder was chosen, so nothing changed.');
   }
   $('#logoMark').addEventListener('click', quietConnect);
   $('#savedFlag').addEventListener('click', ev => { if (ev.currentTarget.classList.contains('unsynced')) quietConnect(); });
@@ -3536,13 +3710,13 @@
   // Must be called straight from a tap or key press (it opens Google's sign-in window).
   function cloudSignIn() {
     initCloudClient();
-    if (!cloudClient) { showToast("couldn't reach Google. check your connection and try again"); return Promise.resolve(false); }
+    if (!cloudClient) { showNotice("Inkwell can't reach Google", 'Check your internet, then try again. Your writing is still saved on this device.', { go: 'Try again', onGo: () => cloudConnect() }); return Promise.resolve(false); }
     return new Promise(res => { cloudWaiters.push(res); cloudClient.requestAccessToken({ prompt: pref('cloudUsed', '') ? '' : 'consent' }); });
   }
   async function gapi(path, opts = {}) {
     const r = await fetch(DRIVE_API + path, { signal: AbortSignal.timeout(60000), ...opts, headers: { Authorization: 'Bearer ' + cloudToken, ...(opts.headers || {}) } });
     if (r.status === 401) { cloudToken = null; sessionStorage.removeItem('inkwell.cloudToken'); throw Object.assign(new Error('signed out'), { signedOut: true }); }
-    if (!r.ok) throw new Error(`Google Drive said ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(`Google Drive said ${r.status}`), { status: r.status });
     return r;
   }
   const q = s => encodeURIComponent(s);
@@ -3600,8 +3774,8 @@
       let remote = null, key = null;
       if (lockedF) {
         const opened = await openLockedFile(JSON.parse(await (await cloudDownload(lockedF.id)).text()),
-          prompt && { title: 'unlock your synced journal', sub: 'your journal in Google Drive is locked with a passcode. enter it (or your recovery key) to open it here.' });
-        if (!opened) { cloudError = 'locked'; cloudOK = false; setCloudStatus(); if (prompt) showToast('your synced journal is locked. tap the inkbottle to enter your passcode'); return false; }
+          prompt && { title: 'unlock your synced journal', sub: 'Your journal in Google Drive has a passcode. Enter it, or your recovery key, to open it here.' });
+        if (!opened) { cloudError = 'locked'; cloudOK = false; setCloudStatus(); if (prompt) showNotice('Your synced journal is locked', 'Enter its passcode to bring in your entries. Your writing here is still saved.', { go: 'Enter passcode', onGo: () => cloudConnect() }); return false; }
         remote = opened.data; key = opened.key;
         if (!vaultMeta) { const w = JSON.parse(await (await cloudDownload(lockedF.id)).text()); await adoptLock(w.lock, key); }
       } else if (plainF) remote = JSON.parse(await gunzipText(await cloudDownload(plainF.id)));
@@ -3686,7 +3860,7 @@
       return pulled;
     } catch (err) {
       cloudOK = false;
-      cloudError = err.signedOut ? 'signed out' : (err.message || String(err));
+      cloudError = err.signedOut ? 'signed out' : plainError(err);
       if (!err.signedOut) console.warn('sync', err);
       return false;
     } finally {
@@ -3696,12 +3870,19 @@
     }
   }
   // The inkbottle / secret word, in the online version.
-  async function cloudConnect(pre = '') {
-    if (!cloudReady() && !(await cloudSignIn())) { showToast(pre + 'not synced'); return; }
-    showToast(pre + 'syncing…');
+  async function cloudConnect() {
+    if (!cloudReady() && !(await cloudSignIn())) {
+      if (cloudClient) showNotice("Sign-in didn't finish, so nothing synced", 'Your writing is still saved on this device. Sign in to Google to send it to your other devices.', { go: 'Sign in to Google', onGo: () => cloudConnect() });
+      return;
+    }
+    showBusy('Syncing with your other devices…');
     const n = await cloudSync({ prompt: true });
-    if (n === false) { if (cloudError && cloudError !== 'locked') showToast(pre + "couldn't sync: " + cloudError); return; }
-    showToast(pre + (n ? `synced ✓ · ${n} ${n === 1 ? 'change' : 'changes'} from your other devices` : 'synced ✓'));
+    if (n === false) { if (cloudError === 'locked') return;
+      if (cloudError === 'signed out') showNotice('Google signed you out', 'This happens about every hour. Your writing is still saved on this device.', { go: 'Sign in and sync', onGo: () => cloudConnect() });
+      else showNotice("Your entries didn't sync", (cloudError || 'Try again in a minute.') + ' Your writing is still saved on this device.', { go: 'Try again', onGo: () => cloudConnect() });
+      return;
+    }
+    showToast(n ? `Synced. ${n} ${n === 1 ? 'change' : 'changes'} came in from your other devices.` : 'Synced. All your devices can see your latest writing.');
   }
   async function dropEmptyTwins() {
     const used = new Set(state.entries.map(e => e.journalId));
@@ -3854,15 +4035,15 @@
   function openImport() {
     if (imp.busy) { $('#importDialog').showModal(); return; }
     imp.type = null; imp.ready = null;
-    $('#impCancel').textContent = 'cancel';
+    $('#impCancel').textContent = 'Cancel';
     $('#impGo').disabled = true;
     impView(1);
     $('#importDialog').showModal();
   }
   function journalPicker(defaultName, allowMatch) {
-    return `<label class="flabel">Into journal
-      <select id="impJournal">${allowMatch ? `<option value="__match" selected>keep Day One's journals (makes matching ones here)</option>` : ''}
-        <option value="__new" ${allowMatch ? '' : 'selected'}>＋ a new journal…</option>
+    return `<label class="flabel">Put them in
+      <select id="impJournal">${allowMatch ? `<option value="__match" selected>The same journals as in Day One</option>` : ''}
+        <option value="__new" ${allowMatch ? '' : 'selected'}>A new journal</option>
         ${state.journals.map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}
       </select></label>
       <label class="flabel" id="impNewWrap" ${allowMatch ? 'hidden' : ''}>New journal name <input type="text" id="impNewName" value="${esc(defaultName)}" maxlength="40"></label>`;
@@ -3882,14 +4063,14 @@
     impView(2);
     step2.querySelectorAll('input, select, button').forEach(x => x.disabled = true);
     $('#impGo').disabled = true;
-    $('#impCancel').textContent = 'stop';
+    $('#impCancel').textContent = 'Stop here';
   }
-  function impFinish(lines, journalId) {
+  function impFinish(lines, journalId, failed = false) {
     imp.busy = false;
     $('#impProgress').hidden = true;
     $('#impGo').hidden = true;
     $('#impBack').hidden = true;
-    $('#impCancel').textContent = 'done';
+    $('#impCancel').textContent = failed ? 'Close' : 'See my entries';
     step2.innerHTML = `<div class="imp-summary">${lines.filter(Boolean).join('<br>')}</div>`;
     if (journalId) state.journalFilter = journalId;
     state.view = 'list'; state.dayFilter = null;
@@ -3907,7 +4088,7 @@
     const add = src => new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = src; s.onload = res;
-      s.onerror = () => rej(new Error('Couldn\'t load the PDF reader. Keep the "vendor" folder next to index.html.'));
+      s.onerror = () => rej(new Error('The PDF reader didn\'t load. Check your internet and try again. On your Mac, keep the “vendor” folder next to index.html.'));
       document.head.appendChild(s);
     });
     // The worker file is also loaded as a plain script, so PDFs work even when inkwell is opened as a local file.
@@ -3949,20 +4130,20 @@
 
   // Photos (and PDFs) of handwritten pages
   function impPhotosUI() {
-    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impPhotoFiles">choose photos or PDFs…</button><button type="button" class="btn" data-choose="impPhotoFolder">choose a whole folder…</button></div>
-      <div class="imp-note">photos are added in the order they were taken (then by file name), so page 1 comes before page 2. each PDF becomes one entry with all its pages, and any typed text in it fills in the transcription. iPhone HEIC photos only open in Safari; in Chrome, export them as JPEG first.</div>
+    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impPhotoFiles">Choose photos or PDFs…</button><button type="button" class="btn" data-choose="impPhotoFolder">Choose a whole folder…</button></div>
+      <div class="imp-note">Pages come in by the date the photo was taken. Each PDF becomes one entry. iPhone photos (HEIC) only open in Safari, so save them as JPEG first if you use Chrome.</div>
       <div id="impFound"></div>`;
   }
   async function analyzePhotos(fileList) {
     const files = [...fileList].filter(f => isImageFile(f) || isPdfFile(f));
     const skipped = fileList.length - files.length;
     const found = $('#impFound');
-    if (!files.length) { found.innerHTML = '<div class="imp-warn">no photos or PDFs found there.</div>'; return; }
-    found.innerHTML = '<div class="imp-note">reading dates…</div>';
+    if (!files.length) { found.innerHTML = '<div class="imp-warn">No photos or PDFs there. Choose a different folder or file.</div>'; return; }
+    found.innerHTML = '<div class="imp-note">Checking the dates…</div>';
     const items = [], broken = [];
     for (const f of files) {
       if (isPdfFile(f)) {
-        found.innerHTML = `<div class="imp-note">opening ${esc(f.name)}…</div>`;
+        found.innerHTML = `<div class="imp-note">Opening ${esc(f.name)}…</div>`;
         try {
           const pdf = await openPdf(f);
           items.push({ file: f, name: f.webkitRelativePath || f.name, kind: 'pdf', pages: pdf.numPages, taken: await pdfDate(pdf) });
@@ -3973,7 +4154,7 @@
         }
       } else items.push({ file: f, name: f.webkitRelativePath || f.name, kind: 'image', pages: 1, taken: await exifDate(f) });
     }
-    if (!items.length) { found.innerHTML = `<div class="imp-warn">couldn't open ${esc(broken.join(', '))}.</div>`; return; }
+    if (!items.length) { found.innerHTML = `<div class="imp-warn">${esc(broken.join(', '))} didn't open. It may be damaged or locked with a password. Choose a different file.</div>`; return; }
     items.forEach(it => it.when = it.taken || toLocalInput(new Date(it.file.lastModified)));
     items.sort((a, b) => a.when.localeCompare(b.when) || naturalCmp(a.name, b.name));
     const recent = items.filter(it => Date.now() - parseLocal(it.when).getTime() < 60 * 864e5).length > items.length / 2;
@@ -3982,21 +4163,21 @@
     const nImg = items.filter(i => i.kind === 'image').length, pdfs = items.filter(i => i.kind === 'pdf');
     const what = [nImg && `${nImg} ${nImg === 1 ? 'photo' : 'photos'}`, pdfs.length && `${pdfs.length} ${pdfs.length === 1 ? 'PDF' : 'PDFs'} (${pdfs.reduce((s, p) => s + p.pages, 0)} pages)`].filter(Boolean).join(' + ');
     imp.ready = items;
-    found.innerHTML = `<div class="imp-summary"><b>${what}</b> · from ${esc(range)}${skipped ? ` · ${skipped} other files skipped` : ''}${broken.length ? `<br><span class="imp-warn">couldn't open: ${esc(broken.join(', '))}</span>` : ''}
+    found.innerHTML = `<div class="imp-summary"><b>${what}</b> · from ${esc(range)}${skipped ? ` · ${skipped} other files skipped` : ''}${broken.length ? `<br><span class="imp-warn">These didn't open and will be left out: ${esc(broken.join(', '))}</span>` : ''}
         <div class="imp-thumbs" id="impThumbs"></div></div>
       ${journalPicker('Paper journals')}
-      <div class="flabel">Pages → entries</div>
+      <div class="flabel">Make</div>
       <div class="radios">
-        <label><input type="radio" name="impGroup" value="each" checked> one entry per photo</label>
-        <label><input type="radio" name="impGroup" value="every"> <span>combine every <input type="number" id="impEvery" value="2" min="2" max="30" style="width:60px"> photos into one entry <small>(e.g. two-page spreads)</small></span></label>
-        <label><input type="radio" name="impGroup" value="day"> one entry per day the photos were taken</label>
+        <label><input type="radio" name="impGroup" value="each" checked> One entry per photo</label>
+        <label><input type="radio" name="impGroup" value="every"> <span>One entry for every <input type="number" id="impEvery" value="2" min="2" max="30" style="width:60px"> photos <small>(good for two-page spreads)</small></span></label>
+        <label><input type="radio" name="impGroup" value="day"> One entry per day</label>
       </div>
       <div class="flabel">Dates</div>
       <div class="radios">
-        <label><input type="radio" name="impDates" value="later" ${recent ? 'checked' : ''}> <span>I'll set the real dates while transcribing <small>(marked “needs a date” so they're easy to find)</small></span></label>
-        <label><input type="radio" name="impDates" value="photo" ${recent ? '' : 'checked'}> <span>use the date each photo or PDF was made${recent ? ' <small>(most are recent, so probably not the day you wrote them)</small>' : ''}</span></label>
+        <label><input type="radio" name="impDates" value="later" ${recent ? 'checked' : ''}> <span>I'll add the dates later <small>(they're marked “Needs a date”)</small></span></label>
+        <label><input type="radio" name="impDates" value="photo" ${recent ? '' : 'checked'}> <span>Use the date of each photo or PDF${recent ? ' <small>(most are recent, so probably not the day you wrote them)</small>' : ''}</span></label>
       </div>
-      <label class="flabel">Tag them <input type="text" id="impTag" value="handwritten" maxlength="40"></label>
+      <label class="flabel">Tag (optional) <input type="text" id="impTag" value="handwritten" maxlength="40"></label>
       <div class="export-count" id="impCount"></div>`;
     const thumbs = $('#impThumbs');
     for (const it of items.slice(0, 14)) {
@@ -4023,7 +4204,7 @@
     const el = $('#impCount');
     if (el && imp.ready) {
       const g = photoGroups(), pages = g.reduce((s, x) => s + x.reduce((t, it) => t + it.pages, 0), 0);
-      el.textContent = `→ ${g.length} ${g.length === 1 ? 'entry' : 'entries'} with ${pages} ${pages === 1 ? 'page' : 'pages'} will be created.`;
+      el.textContent = `This makes ${g.length} ${g.length === 1 ? 'entry' : 'entries'} with ${pages} ${pages === 1 ? 'page' : 'pages'}.`;
     }
   }
   async function runPhotoImport() {
@@ -4039,7 +4220,7 @@
       if (imp.cancel) break;
       const id = 'scan-' + hashStr(g.map(it => `${it.name}|${it.file.size}|${it.file.lastModified}`).join('/'));
       const pagesHere = g.reduce((t, it) => t + it.pages, 0);
-      if (state.entries.some(e => e.id === id)) { skipped++; done += pagesHere; impProgress(done, total, 'importing page'); continue; }
+      if (state.entries.some(e => e.id === id)) { skipped++; done += pagesHere; impProgress(done, total, 'Bringing in page'); continue; }
       const scans = [], texts = [];
       for (const it of g) {
         if (it.kind === 'pdf') {
@@ -4054,7 +4235,7 @@
               scans.push(pid);
               if (text) texts.push(text);
               done++;
-              impProgress(done, total, 'importing page');
+              impProgress(done, total, 'Bringing in page');
             }
           } catch (_) { failed.push(it.file.name); }
           if (pdf) pdf.destroy();
@@ -4067,7 +4248,7 @@
           scans.push(pid);
         } catch (_) { failed.push(it.file.name); }
         done++;
-        impProgress(done, total, 'importing page');
+        impProgress(done, total, 'Bringing in page');
       }
       if (!scans.length) continue;
       // Undated pages are spaced a minute apart (in the past) so they keep their page order.
@@ -4080,23 +4261,23 @@
       made++;
     }
     impFinish([
-      `✓ imported <b>${made}</b> ${made === 1 ? 'entry' : 'entries'} from your photos.`,
-      later && made ? `they're marked <b>needs a date</b>: pick “needs a date” in the tag filter to work through them.` : '',
-      skipped ? `${skipped} were already imported before, so they were skipped.` : '',
-      imp.cancel ? 'stopped early. run it again any time; finished pages won\'t be duplicated.' : '',
-      failed.length ? `<span class="imp-warn">couldn't read ${failed.length}: ${esc(failed.slice(0, 8).join(', '))}${failed.length > 8 ? '…' : ''}. if they're HEIC, try Safari or export as JPEG.</span>` : '',
+      `<b>${made} ${made === 1 ? 'entry' : 'entries'}</b> came in from your photos.`,
+      later && made ? `To add their dates, choose <b>Needs a date</b> in the “All tags” list.` : '',
+      skipped ? `${skipped} were already here, so they were skipped.` : '',
+      imp.cancel ? 'You stopped early. Run it again to finish; nothing gets doubled.' : '',
+      failed.length ? `<span class="imp-warn">${failed.length} didn't open: ${esc(failed.slice(0, 8).join(', '))}${failed.length > 8 ? '…' : ''}. If they're iPhone photos (HEIC), save them as JPEG, then try again.</span>` : '',
     ], journalId);
   }
 
   // Day One
   function impDayOneUI() {
-    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impZip">choose the Day One .zip…</button></div>
-      <div class="imp-note">in Day One: Settings → Import/Export → Export → JSON. that makes a .zip with your entries and photos. (a lone .json works too, just without photos.)</div>
+    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impZip">Choose the Day One file…</button></div>
+      <div class="imp-note">In Day One, go to Settings → Import/Export → Export → JSON. Then choose the .zip it makes.</div>
       <div id="impFound"></div>`;
   }
   async function analyzeDayOne(file) {
     const found = $('#impFound');
-    found.innerHTML = '<div class="imp-note">opening the export…</div>';
+    found.innerHTML = '<div class="imp-note">Opening your Day One file…</div>';
     try {
       const journals = [];
       let zip = null;
@@ -4114,16 +4295,16 @@
           } else if (/(^|\/)photos\//.test(n)) photos.set(base.toLowerCase(), ent);
         }
       }
-      if (!journals.length) throw new Error("couldn't find Day One's journal file (a .json with entries) in there.");
+      if (!journals.length) throw new Error("That file has no Day One entries in it. In Day One, export as JSON, then choose the .zip it makes.");
       imp.ready = { zip, journals, photos };
       const total = journals.reduce((s, j) => s + j.data.entries.length, 0);
       found.innerHTML = `<div class="imp-summary"><b>${total} entries</b> in ${journals.map(j => `“${esc(j.name)}” (${j.data.entries.length})`).join(', ')}
-          ${zip ? ` · ${photos.size} ${photos.size === 1 ? 'photo' : 'photos'}` : '<br>this is just the .json, so photos won\'t come along. choose the .zip to include them.'}</div>
+          ${zip ? ` · ${photos.size} ${photos.size === 1 ? 'photo' : 'photos'}` : '<br>This file has no photos in it. Choose the .zip instead to bring them too.'}</div>
         ${journalPicker('Day One', true)}
-        <div class="imp-note">entries you've imported before are skipped, so running this again won't make duplicates. videos and audio aren't brought in.</div>`;
+        <div class="imp-note">Entries already here are skipped. Videos and audio don't come in.</div>`;
       $('#impGo').disabled = false;
     } catch (err) {
-      found.innerHTML = `<div class="imp-warn">${esc(err.message || String(err))}</div>`;
+      found.innerHTML = `<div class="imp-warn">${esc(/Day One|zip file/.test(err.message) ? err.message : "That file didn't open. In Day One, export as JSON again, then choose the new .zip.")}</div>`;
     }
   }
   async function runDayOneImport() {
@@ -4179,21 +4360,21 @@
       `✓ imported <b>${made}</b> Day One ${made === 1 ? 'entry' : 'entries'}.`,
       skipped ? `${skipped} were already here, so they were skipped.` : '',
       missingPhotos ? `${missingPhotos} photos weren't in the export.` : '',
-      imp.cancel ? 'stopped early. run it again to finish; nothing gets duplicated.' : '',
-      failed.length ? `<span class="imp-warn">couldn't read ${failed.length} photos (often HEIC in Chrome; Safari can open those).</span>` : '',
+      imp.cancel ? 'You stopped early. Run it again to finish; nothing gets doubled.' : '',
+      failed.length ? `<span class="imp-warn">${failed.length} photos didn't open. If they're iPhone photos (HEIC), run this again in Safari.</span>` : '',
     ], journals.length === 1 || target ? lastJournal : null);
   }
 
   // Text & Markdown
   function impTextUI() {
-    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impTextFiles">choose files…</button><button type="button" class="btn" data-choose="impTextFolder">choose a whole folder…</button></div>
-      <div class="imp-note">each .md or .txt file becomes one entry. the date comes from front matter (date:), then the file name (like 2019-03-02.md), then the file's own date.</div>
+    step2.innerHTML = `<div class="imp-pick"><button type="button" class="btn" data-choose="impTextFiles">Choose files…</button><button type="button" class="btn" data-choose="impTextFolder">Choose a whole folder…</button></div>
+      <div class="imp-note">Each file becomes one entry. Its date comes from the file's text or name if there's one there, or from when the file was last changed.</div>
       <div id="impFound"></div>`;
   }
   async function analyzeText(fileList) {
     const files = [...fileList].filter(f => /\.(md|markdown|txt|text)$/i.test(f.name) && !f.name.startsWith('.'));
     const found = $('#impFound');
-    if (!files.length) { found.innerHTML = '<div class="imp-warn">no .md or .txt files found there.</div>'; return; }
+    if (!files.length) { found.innerHTML = '<div class="imp-warn">No text files there. Choose .txt or .md files, or a folder that has some.</div>'; return; }
     const items = [];
     let fromMeta = 0, fromName = 0, fromFile = 0;
     for (const f of files) {
@@ -4217,10 +4398,10 @@
     items.sort((a, b) => a.date.localeCompare(b.date));
     imp.ready = items;
     found.innerHTML = `<div class="imp-summary"><b>${items.length} ${items.length === 1 ? 'file' : 'files'}</b>, ${esc(fmt(parseLocal(items[0].date), { month: 'short', year: 'numeric' }))} – ${esc(fmt(parseLocal(items[items.length - 1].date), { month: 'short', year: 'numeric' }))}<br>
-        dates from: ${[fromMeta && `${fromMeta} front matter`, fromName && `${fromName} file names`, fromFile && `${fromFile} file dates`].filter(Boolean).join(', ')}
-        ${fromFile ? `<br><small>file dates are when the file was last changed, which may not be when you wrote it. you can fix any entry's date later.</small>` : ''}</div>
+        Dates found in: ${[fromMeta && `the text (${fromMeta})`, fromName && `the file name (${fromName})`, fromFile && `the file's own date (${fromFile})`].filter(Boolean).join(', ')}
+        ${fromFile ? `<br><small>A file's own date may not be the day you wrote it. You can change any entry's date later.</small>` : ''}</div>
       ${journalPicker('Imported notes')}
-      <label class="flabel">Tag them (optional) <input type="text" id="impTag" value="" maxlength="40" placeholder="e.g. notes-app"></label>`;
+      <label class="flabel">Tag (optional) <input type="text" id="impTag" value="" maxlength="40" placeholder="old notes"></label>`;
     $('#impGo').disabled = false;
   }
   async function runTextImport() {
@@ -4232,7 +4413,7 @@
     for (const it of items) {
       if (imp.cancel) break;
       done++;
-      impProgress(done, items.length, 'importing file');
+      impProgress(done, items.length, 'Bringing in file');
       const id = 'md-' + hashStr(`${it.file.webkitRelativePath || it.file.name}|${it.file.size}|${it.file.lastModified}`);
       if (state.entries.some(e => e.id === id)) { skipped++; continue; }
       const e = { id, journalId, date: it.date, title: it.title, html: it.html, tags: [...new Set(tag ? [...it.tags, tag] : it.tags)], photoIds: [], scans: [], notes: [],
@@ -4243,9 +4424,9 @@
       made++;
     }
     impFinish([
-      `✓ imported <b>${made}</b> ${made === 1 ? 'entry' : 'entries'} from text files.`,
+      `<b>${made} ${made === 1 ? 'entry' : 'entries'}</b> came in from your files.`,
       skipped ? `${skipped} were already here, so they were skipped.` : '',
-      imp.cancel ? 'stopped early. run it again to finish; nothing gets duplicated.' : '',
+      imp.cancel ? 'You stopped early. Run it again to finish; nothing gets doubled.' : '',
     ], journalId);
   }
 
@@ -4268,7 +4449,7 @@
   $('#impZip').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) analyzeDayOne(f); });
   $('#impBack').onclick = () => { imp.ready = null; impView(1); };
   $('#impCancel').onclick = () => {
-    if (imp.busy) { imp.cancel = true; $('#impStatus').textContent = 'stopping after this item…'; return; }
+    if (imp.busy) { imp.cancel = true; $('#impStatus').textContent = 'Stopping after this one…'; return; }
     $('#importDialog').close();
   };
   $('#importDialog').addEventListener('cancel', ev => { if (imp.busy) ev.preventDefault(); });
@@ -4281,7 +4462,8 @@
       else await runTextImport();
     } catch (err) {
       imp.busy = false;
-      impFinish([`<span class="imp-warn">the import stopped with an error: ${esc(err.message || String(err))}. anything imported so far is kept.</span>`]);
+      console.error(err);
+      impFinish([`<b>Not everything came in.</b> ${esc(plainError(err))}`, 'What came in before that is kept. You can run this again without making duplicates.'], null, true);
     }
   };
 
@@ -4329,6 +4511,7 @@
       const key = 'promptRound:' + toDateKey(new Date());
       setPref(key, String(Number(pref(key, '0')) + 1));
       renderPrompts();
+      animate($('#entryList'), [{ opacity: 0 }, { opacity: 1 }], 160);
       return;
     }
     const pb = ev.target.closest('[data-prompt]');
@@ -4337,6 +4520,7 @@
     if (ev.target.closest('[data-line-edit]')) { lineEditing = true; renderList(); const i = $('#olInput'); if (i) { i.focus(); i.select(); } return; }
     if (ev.target.closest('[data-line-form]') && ev.target.closest('button')) { ev.preventDefault(); saveLine($('#olInput').value); return; }
     if (ev.target.closest('[data-import]')) { openImport(); return; }
+    if (ev.target.closest('[data-show-all]')) { state.search = ''; $('#search').value = ''; state.tagFilter = null; state.dayFilter = null; renderAll(); return; }
     const nb = ev.target.closest('[data-new-on]');
     if (nb) { newEntry(nb.dataset.newOn || undefined); return; }
     const b = ev.target.closest('[data-id]');
@@ -4365,7 +4549,7 @@
     // An empty day was picked: don't leave another day's entry on screen.
     await flushSave();
     const prev = state.currentId;
-    showEmpty({ title: fmt(parseLocal(key), { weekday: 'long', month: 'long', day: 'numeric' }), sub: 'nothing typed on this day yet.', btn: '+ write for this day', day: key });
+    showEmpty({ title: fmt(parseLocal(key), { weekday: 'long', month: 'long', day: 'numeric' }), sub: 'Nothing written on this day. You can still add something now.', btn: 'Write for this day', day: key });
     if (prev) await discardIfEmpty(prev);
     renderAll();
   }
@@ -4437,7 +4621,7 @@
   $('#scanSide').onclick = () => { setPref('sidescan', $('#editor').classList.contains('side-scan') ? '0' : '1'); renderScans(); renderNotes(); };
   $('#scanRemove').onclick = async () => {
     const e = current();
-    if (!e || !e.scans?.length || !confirm('Remove this page photo from the entry? This cannot be undone.')) return;
+    if (!e || !e.scans?.length || !(await askFirst('Delete this page photo?', "The words you typed stay. You can't undo this.", 'Delete page photo', 'Keep it')) || current() !== e) return;
     const [id] = e.scans.splice(scanIndex, 1);
     await dbDel('photos', id);
     if (!e.scans.length) content.dataset.placeholder = 'dear diary…';
@@ -4453,7 +4637,7 @@
     updateHeading(e);
     renderDateBanner(e);
     await saveCurrent();
-    showToast(`dated ${fmt(parseLocal(e.date), { month: 'long', day: 'numeric', year: 'numeric' })}`);
+    showToast(`Date changed to ${fmt(parseLocal(e.date), { month: 'long', day: 'numeric', year: 'numeric' })}`);
   };
   $('#bannerKeep').onclick = async () => { const e = current(); if (!e) return; e.needsDate = false; renderDateBanner(e); await saveCurrent(); };
 
@@ -4484,7 +4668,7 @@
     const m = ev.target.closest && ev.target.closest('mark[data-note]');
     if (!m) return;
     const card = $(`#marginNotes .mnote[data-note="${m.dataset.note}"]`);
-    if (card) { hotNote(m.dataset.note, true); setTimeout(() => hotNote(m.dataset.note, false), 1200); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (card) { hotNote(m.dataset.note, true); setTimeout(() => hotNote(m.dataset.note, false), 1200); card.scrollIntoView({ block: 'nearest' }); }
   });
   content.addEventListener('load', positionNotes, true);
   window.addEventListener('resize', () => { if (current()) { renderScans(); renderNotes(); } });
@@ -4555,11 +4739,11 @@
       const vals = ev.target.value.split(',').map(t => t.trim().replace(/^#/, '').toLowerCase()).filter(Boolean);
       for (const t of vals) if (!e.tags.includes(t)) e.tags.push(t.slice(0, 40));
       ev.target.value = '';
-      renderTagChips();
+      redrawTags();
       await saveCurrent();
     } else if (ev.key === 'Backspace' && !ev.target.value && e.tags.length) {
       e.tags.pop();
-      renderTagChips();
+      redrawTags();
       await saveCurrent();
     }
   });
@@ -4568,15 +4752,13 @@
     const e = current();
     if (!b || !e) return;
     e.tags = e.tags.filter(t => t !== b.dataset.removeTag);
-    renderTagChips();
+    redrawTags();
     await saveCurrent();
   };
 
   $('#exportCancel').onclick = () => $('#exportDialog').close();
   $('#exportForm').onsubmit = runExport;
-  $('#exportForm').addEventListener('change', updateExportCount);
-  $('#exportForm').addEventListener('input', updateExportCount);
-  $('#quickRanges').onclick = ev => { const b = ev.target.closest('[data-range]'); if (b) setRange(b.dataset.range); };
+  $('#exportForm').addEventListener('change', ev => { if (ev.target.id !== 'exRange') updateExportCount(); });
   $('#restoreInput').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) restore(f); };
 
   window.addEventListener('beforeunload', () => { if (saveTimer) saveCurrent(); });
@@ -4597,7 +4779,7 @@
     { id: 'anxiety', emoji: '🌧', name: 'anxiety', type: 'scale', on: false },
   ];
   let trackers = DEFAULT_TRACKERS.map(t => ({ ...t }));
-  const TRACK_TYPES = { yesno: 'yes / no', scale: '1 to 5', number: 'a number' };
+  const TRACK_TYPES = { yesno: 'yes or no', scale: '1 to 5', number: 'a number' };
   function cleanTrackerDef(t) {
     if (!t || !/^[\w-]{1,30}$/.test(t.id || '') || !TRACK_TYPES[t.type]) return null;
     return { id: t.id, emoji: String(t.emoji || '•').slice(0, 8), name: String(t.name || t.id).slice(0, 30), type: t.type, unit: String(t.unit || '').slice(0, 12), on: t.on !== false };
@@ -4643,7 +4825,7 @@
     else if (t.type === 'scale') body = `<div class="trk-row">${[1, 2, 3, 4, 5].map(n => `<button data-pick="set:${n}" class="${v === n ? 'on' : ''}">${n}</button>`).join('')}</div><div class="imp-note">1 = very low · 5 = very high</div>`;
     else body = `<div class="trk-row" style="align-items:center"><button data-pick="dec">−</button><span class="trk-val">${v ?? '–'}</span><button data-pick="inc">+</button>${t.unit ? `<span class="imp-note">${esc(t.unit)}</span>` : ''}</div>
       <div class="trk-row">${numberChoices(t).map(n => `<button data-pick="set:${n}" class="${v === n ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-    openPop(anchor, `<div class="trk-pop"><div class="pop-title">${trkIcon(t)} ${esc(t.name)}</div>${body}${v !== undefined ? '<button class="pick-clear" data-pick="clear">clear</button>' : ''}</div>`, async val => {
+    openPop(anchor, `<div class="trk-pop"><div class="pop-title">${trkIcon(t)} ${esc(t.name)}</div>${body}${v !== undefined ? '<button class="pick-clear" data-pick="clear">Remove this</button>' : ''}</div>`, async val => {
       const step = t.id === 'sleep' ? 0.5 : 1;
       let nv;
       if (val === 'clear') nv = undefined;
@@ -4654,6 +4836,7 @@
       if (nv === undefined) delete e.track[t.id]; else e.track[t.id] = nv;
       if (!Object.keys(e.track).length) delete e.track;
       renderTracks(e);
+      if (nv !== undefined && v === undefined) settle($(`#tracks [data-trk="${t.id}"]`));
       await saveCurrent();
       if (val === 'inc' || val === 'dec') trackPicker($(`#tracks [data-trk="${t.id}"]`), t, true); else closePop();
     }, { keep });
@@ -4663,17 +4846,18 @@
     const b = ev.target.closest('[data-trk]');
     if (b) trackPicker(b, trackerById(b.dataset.trk));
   });
-  function openTrackManager() {
+  function openTrackManager(keepDraft = false) {
     const f = $('#trackForm');
+    const draft = keepDraft && $('#tkName') ? { name: $('#tkName').value, type: $('#tkType').value } : { name: '', type: 'yesno' };
     f.innerHTML = `<h2>what to track</h2>
-      <div class="imp-note">tick the ones you want on every entry. tap them while writing; inkwell looks for patterns with your mood in insights.</div>
+      <div class="imp-note">Tick what you want to see on every entry. Insights then compares it with your mood.</div>
       <div class="trk-list">${trackers.map(t => `<label class="trk-item"><input type="checkbox" data-trk-on="${t.id}" ${t.on ? 'checked' : ''}><span class="em">${trkIcon(t)}</span><span>${esc(t.name)} <small>${TRACK_TYPES[t.type]}${t.unit ? ' · ' + esc(t.unit) : ''}</small></span><span></span>
         ${DEFAULT_TRACKERS.some(d => d.id === t.id) ? '<span></span>' : `<button type="button" class="x" data-trk-del="${t.id}" title="Remove">✕</button>`}</label>`).join('')}</div>
       <div class="flabel">Add your own</div>
-      <div class="trk-add"><input id="tkEmoji" maxlength="4" placeholder="•" aria-label="Emoji"><input id="tkName" maxlength="30" placeholder="e.g. meditated, reading, pain" aria-label="Name">
-        <select id="tkType" aria-label="Kind"><option value="yesno">yes / no</option><option value="scale">1 to 5</option><option value="number">a number</option></select>
-        <button type="button" class="btn" data-trk-add>add</button></div>
-      <div class="dialog-actions"><button type="button" class="btn primary" data-trk-close>done</button></div>`;
+      <div class="trk-new"><label class="flabel">Name <input id="tkName" maxlength="30" placeholder="Reading" value="${esc(draft.name)}"></label>
+        <label class="flabel">You answer with <select id="tkType">${[['yesno', 'Yes or no'], ['scale', '1 to 5'], ['number', 'A number']].map(([v, l]) => `<option value="${v}" ${v === draft.type ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <button type="button" class="btn" data-trk-add>Add tracker</button></div>
+      <div class="dialog-actions"><button type="button" class="btn primary" data-trk-close>Back to my journal</button></div>`;
     if (!$('#trackDialog').open) $('#trackDialog').showModal();
   }
   $('#trackForm').addEventListener('change', async ev => {
@@ -4686,17 +4870,18 @@
     const del = ev.target.closest('[data-trk-del]');
     if (del) {
       ev.preventDefault();
-      if (!confirm('Remove this tracker? Values already logged stay in your entries.')) return;
+      if (!(await askFirst('Stop tracking this?', 'What you already logged stays in your entries.', 'Remove tracker', 'Keep it'))) return;
       trackers = trackers.filter(t => t.id !== del.dataset.trkDel);
-      await saveTrackers(); openTrackManager(); if (current()) renderTracks(current());
+      await saveTrackers(); openTrackManager(true); if (current()) renderTracks(current());
       return;
     }
     if (ev.target.closest('[data-trk-add]')) {
       const name = $('#tkName').value.trim().slice(0, 30);
-      if (!name) { $('#tkName').focus(); return; }
+      if (!name) { fieldError($('#tkName'), 'Type a name first.'); return; }
+      if (trackers.some(t => t.name.toLowerCase() === name.toLowerCase())) { fieldError($('#tkName'), `“${name}” is already in the list above.`); return; }
       let id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'tracker';
       while (trackerById(id)) id += '-2';
-      trackers.push({ id, emoji: $('#tkEmoji').value.trim() || '•', name, type: $('#tkType').value, unit: '', on: true });
+      trackers.push({ id, emoji: '•', name, type: $('#tkType').value, unit: '', on: true });
       await saveTrackers(); openTrackManager(); if (current()) renderTracks(current());
     }
   });
@@ -4783,11 +4968,11 @@
       }
       const need = Math.max(0, 6 - pairs.length);
       if (need || a.length < 2 || b.length < 2)
-        return `<div class="pattern">${head}<div class="need">${need ? `log it on ${need} more ${need === 1 ? 'day' : 'days'} that also have a mood stamp to see a pattern.` : 'needs a mix of different days to compare (some with, some without).'}</div></div>`;
+        return `<div class="pattern">${head}<div class="need">${need ? `Fill this in on ${need} more ${need === 1 ? 'day' : 'days'} that also have a mood to see a pattern.` : 'You need some days with this and some without to compare.'}</div></div>`;
       const ma = avg(a.map(p => p.m)), mb = avg(b.map(p => p.m));
       const diff = ma - mb;
       const what = t.type === 'yesno' ? `on days with ${t.name}` : t.type === 'scale' ? `when ${t.name} was ${thr} or more` : `with ${thr}${t.unit ? ' ' + t.unit : ''} or more of ${t.name}`;
-      const msg = Math.abs(diff) < 0.25 ? `no clear difference yet: about the same mood either way (${r1(ma)} vs ${r1(mb)}).`
+      const msg = Math.abs(diff) < 0.25 ? `No clear difference yet. Your mood is about the same either way (${r1(ma)} vs ${r1(mb)}).`
         : `${what[0].toUpperCase() + what.slice(1)}, your mood was ${diff > 0 ? 'higher' : 'lower'}: <b>${r1(ma)}</b> vs ${r1(mb)}.`;
       const bar = (lab, m, n, alt) => `<div class="pb" title="${esc(`${lab}: ${r1(m)} average mood over ${n} days`)}"><span>${esc(lab)}</span><i class="${alt ? 'alt' : ''}" style="width:${(m / 5 * 100).toFixed(0)}%"></i><span>${r1(m)}</span></div>`;
       return `<div class="pattern">${head}<p>${msg}</p>${bar(la, ma, a.length, false)}${bar(lb, mb, b.length, true)}</div>`;
@@ -4843,23 +5028,24 @@
     $('#insRange').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.range === insRange));
     const moodDays = days.filter(d => d.mood !== null).length;
     const chart = moodChartSVG(days);
-    const table = chart.pts.length ? `<details><summary>see the numbers</summary><table><tr><th>period</th><th>mood</th><th>days</th></tr>${chart.pts.map(p => `<tr><td>${esc(chart.label ? chart.label(p).split(':')[0] : p.k)}</td><td>${scoreEmoji(p.v)} ${r1(p.v)}</td><td>${p.n}</td></tr>`).join('')}</table></details>` : '';
+    const table = chart.pts.length ? `<details><summary>Show the numbers</summary><table><tr><th>period</th><th>mood</th><th>days</th></tr>${chart.pts.map(p => `<tr><td>${esc(chart.label ? chart.label(p).split(':')[0] : p.k)}</td><td>${scoreEmoji(p.v)} ${r1(p.v)}</td><td>${p.n}</td></tr>`).join('')}</table></details>` : '';
     const wd = weekdaySVG(days);
     const people = peopleList(days);
     const maxCount = people.length ? people[0].count : 1;
-    $('#insBody').innerHTML = `
-      <div class="ins-card"><h3>mood over time</h3><div class="sub">${moodDays} ${moodDays === 1 ? 'day' : 'days'} with a mood stamp. each dot is the average for a ${chart.svg && insRange === 'all' && chart.pts.length && chart.pts[0].k.endsWith('-01') ? 'month' : 'week'}; hover for details.</div>
-        ${chart.svg || `<div class="ins-empty">add mood stamps on a few more days (across at least two weeks) and your mood line will appear here.</div>`}${table}</div>
-      <div class="ins-card"><h3>mood by day of the week</h3><div class="sub">average mood on each weekday</div>${wd || '<div class="ins-empty">needs mood stamps on at least three different weekdays.</div>'}</div>
-      <div class="ins-card"><h3>what goes with a good day</h3><div class="sub">your trackers compared with your mood. patterns, not proof, and they get more reliable the more you log. <button type="button" class="ins-link" data-trk-manage-ins style="margin:0">choose what to track</button></div>
-        <div class="ins-grid2">${patternCards(days) || '<div class="ins-empty">turn on a tracker (under an entry\'s date) and log it for a week.</div>'}</div></div>
-      <div class="ins-card"><h3>people who come up most</h3><div class="sub">names that appear in two or more entries, with your average mood on those days. tap a name to see the entries; ✕ hides one that isn't a person.</div>
+    const nothing = !moodDays && !people.length && !days.some(d => Object.keys(d.track).length);
+    $('#insBody').innerHTML = nothing ? `<div class="list-empty"><b>Nothing to show for this time yet</b>Insights come from the moods you add and the things you track. Add a mood to an entry to begin.<div class="acts"><button type="button" class="key wide red" data-ins-write>Write a new entry</button></div></div>` : `
+      <div class="ins-card"><h3>mood over time</h3><div class="sub">${moodDays} ${moodDays === 1 ? 'day' : 'days'} with a mood. Each dot is the average for a ${chart.svg && insRange === 'all' && chart.pts.length && chart.pts[0].k.endsWith('-01') ? 'month' : 'week'}.</div>
+        ${chart.svg || `<div class="ins-empty">Add a mood on a few days, over two weeks, to see your mood over time.</div>`}${table}</div>
+      <div class="ins-card"><h3>mood by day of the week</h3><div class="sub">Your average mood on each weekday</div>${wd || '<div class="ins-empty">Add a mood on three different weekdays to see this.</div>'}</div>
+      <div class="ins-card"><h3>what goes with a good day</h3><div class="sub">What you track, compared with your mood. These are hints, not proof. <button type="button" class="ins-link" data-trk-manage-ins style="margin:0">Choose what to track</button></div>
+        <div class="ins-grid2">${patternCards(days) || '<div class="ins-empty">Choose something to track, like sleep, and fill it in for a week to see this.</div>'}</div></div>
+      <div class="ins-card"><h3>people who come up most</h3><div class="sub">Names in two or more entries, with your average mood on those days. Tap a name to see its entries. Tap ✕ to hide one that isn't a person.</div>
         ${people.length ? `<div class="people">${people.map(p => {
           const bright = p.mood !== null && p.moodDays >= 3 && p.overall !== null && p.mood >= p.overall + 0.3;
           return `<div class="person"><button type="button" class="nm" data-person="${esc(p.name)}" title="Show entries mentioning ${esc(p.name)}">${esc(p.name)}</button><span class="cb" style="width:${Math.max(6, p.count / maxCount * 100)}%" title="${p.count} entries"></span><span class="ct">${p.count} ${p.count === 1 ? 'entry' : 'entries'}</span>
-            <span class="md">${p.mood !== null ? `<span class="em">${scoreEmoji(p.mood)}</span>${r1(p.mood)}${bright ? ' <span class="bright">brightens</span>' : ''}` : 'no moods yet'}</span><button type="button" class="x" data-not-person="${esc(p.name)}" title="Not a person: hide">✕</button></div>`;
-        }).join('')}</div>` : '<div class="ins-empty">nobody yet. names show up here once they appear in a couple of entries.</div>'}
-        <div class="ins-note">all of this is worked out on your Mac from your own entries. nothing is sent anywhere.</div></div>`;
+            <span class="md">${p.mood !== null ? `<span class="em">${scoreEmoji(p.mood)}</span>${r1(p.mood)}${bright ? ' <span class="bright">brightens</span>' : ''}` : 'No moods yet'}</span><button type="button" class="x" data-not-person="${esc(p.name)}" title="Not a person: hide">✕</button></div>`;
+        }).join('')}</div>` : '<div class="ins-empty">No names yet. People show up here once you mention them in two entries.</div>'}
+        <div class="ins-note">All of this is worked out on this device. Nothing is sent anywhere.</div></div>`;
   }
   async function showInsights() {
     await flushSave();
@@ -4868,6 +5054,7 @@
     document.body.classList.add('show-editor');
     renderInsights();
   }
+  $('#insBody').addEventListener('click', ev => { if (ev.target.closest('[data-ins-write]')) newEntry(); });
   function closeInsights() { if (current()) openEntry(state.currentId); else showEmpty(); }
   $('#insClose').onclick = closeInsights;
   $('#insRange').addEventListener('click', ev => { const b = ev.target.closest('[data-range]'); if (b) { insRange = b.dataset.range; renderInsights(); } });
@@ -4899,8 +5086,8 @@
     const font = FONTS[pref('font', '')] ? pref('font', '') : 'typewriter';
     const e = { id: uid(), journalId, date: nowLocal(), title, html: sanitize(html), tags, photoIds: [], scans: [], notes: [], needsDate: false, place: '',
       font, mood, weather: null, createdAt: Date.now(), updatedAt: Date.now() };
+    await dbPut('entries', e); // first, so if saving fails your words are still on screen
     state.entries.push(e);
-    await dbPut('entries', e);
     if (state.view === 'prompts') state.view = 'list';
     await openEntry(e.id);
     return e;
@@ -4922,22 +5109,24 @@
     $('#guidedDialog').showModal(); // open first, so the answer box (not a theme button) gets the cursor
     renderGuided();
   }
+  // One button: it says whether you're moving on or skipping, and never clears what you typed.
+  const nextLabel = () => (guided.answers[guided.step] || '').trim() ? 'Next question' : 'Skip this question';
   function renderGuided() {
     const qs = GUIDED[guided.set], f = $('#guidedForm'), last = guided.step === qs.length;
     const dots = `<div class="g-dots">${[...qs, 'mood'].map((_, i) => `<i class="${i <= guided.step ? 'on' : ''}"></i>`).join('')}</div>`;
     const sets = guided.step === 0 ? `<div class="g-sets">${Object.keys(GUIDED).map(k => `<button type="button" data-gset="${esc(k)}" class="${k === guided.set ? 'on' : ''}">${esc(k)}</button>`).join('')}</div>` : '';
     f.innerHTML = last
-      ? `${dots}<div class="g-step">last bit (optional)</div><div class="g-q">how would you sum up today?</div>
+      ? `${dots}<div class="g-step">Last one, if you like</div><div class="g-q">How would you sum up today?</div>
          <div class="pick-grid">${MOODS.map(([k, em]) => `<button type="button" data-gmood="${k}" class="${guided.mood === k ? 'on' : ''}"><b>${em}</b>${k}</button>`).join('')}</div>
-         <div class="dialog-actions"><button type="button" class="btn ghost left" data-g="back">‹ back</button><button type="button" class="btn" data-g="close">cancel</button><button type="button" class="btn primary" data-g="save">save entry</button></div>`
-      : `${sets}${dots}<div class="g-step">question ${guided.step + 1} of ${qs.length}</div><div class="g-q">${esc(qs[guided.step])}</div>
-         <textarea id="gAnswer" data-spell placeholder="a few words is plenty…">${esc(guided.answers[guided.step] || '')}</textarea>
-         <div class="dialog-actions">${guided.step ? '<button type="button" class="btn ghost left" data-g="back">‹ back</button>' : '<span class="left"></span>'}
-           <button type="button" class="btn" data-g="skip">skip</button><button type="button" class="btn primary" data-g="next">next ›</button></div>`;
+         <div class="dialog-actions"><button type="button" class="btn ghost left" data-g="back">Back</button><button type="button" class="btn primary" data-g="save">Save as an entry</button></div><span class="field-err" id="gErr" role="alert"></span>`
+      : `${sets}${dots}<div class="g-step">Question ${guided.step + 1} of ${qs.length}</div><div class="g-q">${esc(qs[guided.step])}</div>
+         <textarea id="gAnswer" data-spell placeholder="A few words is plenty">${esc(guided.answers[guided.step] || '')}</textarea>
+         <div class="dialog-actions">${guided.step ? '<button type="button" class="btn ghost left" data-g="back">Back</button>' : '<button type="button" class="btn ghost left" data-g="close">Close</button>'}
+           <button type="button" class="btn primary" data-g="next">${nextLabel()}</button></div>`;
     const ta = $('#gAnswer');
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }
-  $('#guidedForm').addEventListener('input', ev => { if (ev.target.id === 'gAnswer') guided.answers[guided.step] = ev.target.value; });
+  $('#guidedForm').addEventListener('input', ev => { if (ev.target.id === 'gAnswer') { guided.answers[guided.step] = ev.target.value; $('#guidedForm [data-g="next"]').textContent = nextLabel(); } });
   $('#guidedForm').addEventListener('keydown', ev => { if (ev.target.id === 'gAnswer' && ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); $('#guidedForm [data-g="next"]').click(); } });
   $('#guidedForm').addEventListener('click', async ev => {
     const set = ev.target.closest('[data-gset]'), mood = ev.target.closest('[data-gmood]'), b = ev.target.closest('[data-g]');
@@ -4945,21 +5134,26 @@
     if (mood) { guided.mood = guided.mood === mood.dataset.gmood ? null : mood.dataset.gmood; renderGuided(); return; }
     if (!b) return;
     const a = b.dataset.g;
-    if (a === 'close') { $('#guidedDialog').close(); return; }
+    if (a === 'close') { closeGuided(); return; }
     if (a === 'back') { guided.step = Math.max(0, guided.step - 1); renderGuided(); return; }
-    if (a === 'skip') { guided.answers[guided.step] = ''; guided.step++; renderGuided(); return; }
     if (a === 'next') { guided.step++; renderGuided(); return; }
     if (a === 'save') {
       const qs = GUIDED[guided.set];
       const html = qs.map((q, i) => guided.answers[i].trim() ? `<h2>${esc(q)}</h2>${paragraphs(guided.answers[i])}` : '').join('');
-      if (!html && !guided.mood) { $('#guidedDialog').close(); showToast('nothing written, so nothing saved'); return; }
+      if (!html && !guided.mood) { $('#gErr').textContent = 'Answer a question or choose a mood first, so there is something to save.'; return; }
+      b.disabled = true;
+      try { await createEntry({ title: guided.set[0].toUpperCase() + guided.set.slice(1), html, tags: ['guided'], mood: guided.mood }); }
+      catch (err) { console.error(err); b.disabled = false; $('#gErr').textContent = "This didn't save. Your answers are still here. " + plainError(err); return; }
       $('#guidedDialog').close();
-      await createEntry({ title: guided.set[0].toUpperCase() + guided.set.slice(1), html, tags: ['guided'], mood: guided.mood });
-      showToast('saved');
+      showToast('Saved as a new entry.');
     }
   });
+  async function closeGuided() {
+    if (guided.answers.some(x => x.trim()) && !(await askFirst('Close without saving?', 'Your answers will be lost.', 'Lose my answers', 'Keep writing'))) return;
+    $('#guidedDialog').close();
+  }
   $('#guidedDialog').addEventListener('cancel', ev => {
-    if (guided.answers.some(x => x.trim()) && !confirm('Leave without saving your answers?')) ev.preventDefault();
+    ev.preventDefault(); closeGuided();
   });
 
   // Today in one line (one entry per day, tagged one-line), with past years' lines for this date underneath.
@@ -4974,9 +5168,9 @@
     const y = new Date().getFullYear(), md = toDateKey(new Date()).slice(5);
     const past = state.entries.filter(e => e.tags.includes('one-line') && e.date.slice(5, 10) === md && Number(e.date.slice(0, 4)) < y).sort(newestFirst);
     const body = today && !lineEditing
-      ? `<div class="ol-row"><button type="button" class="ol-today" data-id="${today.id}" title="Open today's entry">${esc(text)}</button><button type="button" class="ol-edit" data-line-edit title="Change today's line">edit</button></div>`
-      : `<form class="ol-form" data-line-form><input id="olInput" data-spell maxlength="280" autocomplete="off" placeholder="one sentence about today…" value="${esc(lineDraft ?? text)}"><button class="key small red" title="Save (Enter)">↵</button></form>`;
-    return `<div class="oneline"><div class="ol-head">today in one line <small>${past.length ? 'past years below' : 'a little every day'}</small></div>${body}
+      ? `<div class="ol-row"><button type="button" class="ol-today" data-id="${today.id}" title="Open today's entry">${esc(text)}</button><button type="button" class="ol-edit" data-line-edit title="Change today's line">Change</button></div>`
+      : `<form class="ol-form" data-line-form><input id="olInput" data-spell maxlength="280" autocomplete="off" placeholder="One sentence about today" value="${esc(lineDraft ?? text)}"><button class="key small red" title="Save this line" aria-label="Save this line">↵</button></form>`;
+    return `<div class="oneline"><div class="ol-head">today in one line <small>${past.length ? 'Past years are below' : 'A little every day'}</small></div>${body}
       ${past.map(e => `<button type="button" class="ol-past" data-id="${e.id}"><b>${e.date.slice(0, 4)}</b><span>${esc(firstLine(e))}</span></button>`).join('')}</div>`;
   }
   async function saveLine(value) {
@@ -5016,7 +5210,7 @@
     await dbPut('entries', e);
     await opening;
     renderAll();
-    showToast(fresh ? 'today\'s line is saved. keep going if you like' : 'today\'s line is updated ✓');
+    showToast(fresh ? 'Today\'s line is saved. Keep writing below it if you like.' : 'Today\'s line is updated.');
   }
 
   // Free write: a timed sprint, full screen, backspace paused (optional).
@@ -5025,7 +5219,7 @@
     Object.assign(fw, { started: false, endsAt: 0 });
     $('#fwText').value = ''; $('#fwText').hidden = true; $('#fwEnd').hidden = true; $('#fwStart').hidden = false;
     $('#fwTime').textContent = `${fw.mins}:00`; $('#fwTime').classList.remove('low'); $('#fwWords').textContent = '0 words';
-    $('#fwHint').textContent = 'keep your fingers moving. just forward, no fixing.';
+    $('#fwHint').textContent = 'Keep writing. Fix mistakes later.';
     $('#freeWrite').hidden = false;
   }
   function fwTick() {
@@ -5039,7 +5233,7 @@
   function fwDone() {
     clearInterval(fw.timer); fw.started = false;
     const words = ($('#fwText').value.match(/\S+/g) || []).length;
-    $('#fwEndSub').textContent = words ? `you wrote ${words} ${words === 1 ? 'word' : 'words'}. save it, keep going, or let it go.` : 'nothing written this time, and that\'s okay.';
+    $('#fwEndSub').textContent = words ? `You wrote ${words} ${words === 1 ? 'word' : 'words'}. Save them, keep going, or delete them.` : 'Nothing written this time, and that\'s okay.';
     $('#fwText').blur(); $('#fwEnd').hidden = false; $('#fwText').hidden = true;
     try { // a soft little bell
       const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain();
@@ -5047,9 +5241,9 @@
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 1.3);
     } catch (_) {}
   }
-  function fwClose(force) {
+  async function fwClose(force) {
     const text = $('#fwText').value.trim();
-    if (!force && text && !confirm('Close without saving this free write?')) return;
+    if (!force && text && !(await askFirst('Delete this writing?', "It isn't saved as an entry, so you can't get it back.", 'Delete this writing', 'Keep it'))) return;
     clearInterval(fw.timer); fw.started = false;
     $('#freeWrite').hidden = true;
   }
@@ -5062,7 +5256,7 @@
   $('#fwGo').onclick = () => {
     fw.allowBack = $('#fwAllowBack').checked;
     $('#fwStart').hidden = true; $('#fwText').hidden = false; $('#fwText').focus();
-    $('#fwHint').textContent = fw.allowBack ? 'keep your fingers moving.' : 'keep your fingers moving. just forward, no fixing.';
+    $('#fwHint').textContent = fw.allowBack ? 'Keep writing until the time is up.' : 'Keep writing. Fix mistakes later.';
   };
   $('#fwText').addEventListener('input', () => {
     if (!fw.started) { fw.started = true; fw.endsAt = Date.now() + fw.mins * 60000; clearInterval(fw.timer); fw.timer = setInterval(fwTick, 250); }
@@ -5073,22 +5267,23 @@
     const deleting = ev.key === 'Backspace' || ev.key === 'Delete' || ((ev.metaKey || ev.ctrlKey) && /^[xz]$/i.test(ev.key));
     if (!fw.allowBack && deleting) {
       ev.preventDefault();
-      const h = $('#fwHint'); h.textContent = 'no fixing yet. just keep going'; h.classList.add('nudge');
-      clearTimeout(h._t); h._t = setTimeout(() => { h.classList.remove('nudge'); h.textContent = 'keep your fingers moving. just forward, no fixing.'; }, 1600);
+      const h = $('#fwHint'); h.textContent = 'Deleting is off for now. Keep writing.'; h.classList.add('nudge');
+      clearTimeout(h._t); h._t = setTimeout(() => { h.classList.remove('nudge'); h.textContent = 'Keep writing. Fix mistakes later.'; }, 1600);
     }
   });
   $('#fwText').addEventListener('paste', ev => { if (!fw.allowBack) ev.preventDefault(); }); // it's about writing, not pasting
   $('#fwClose').onclick = () => fwClose(false);
   $('#fwMore').onclick = () => { fw.started = true; fw.endsAt = Date.now() + 5 * 60000; clearInterval(fw.timer); fw.timer = setInterval(fwTick, 250); $('#fwEnd').hidden = true; $('#fwText').hidden = false; $('#fwText').focus(); };
-  $('#fwDiscard').onclick = () => fwClose(true);
+  $('#fwDiscard').onclick = () => fwClose(false);
   $('#fwSave').onclick = async () => {
     const text = $('#fwText').value;
+    if (!text.trim()) { fwClose(true); return; }
+    try { await createEntry({ title: 'Free write', html: paragraphs(text), tags: ['free-write'] }); }
+    catch (err) { console.error(err); showNotice("This isn't saved yet", 'Your words are still here. ' + plainError(err), { go: 'Try saving again', onGo: () => $('#fwSave').click() }); return; }
     fwClose(true);
-    if (!text.trim()) return;
-    await createEntry({ title: 'Free write', html: paragraphs(text), tags: ['free-write'] });
-    showToast('free write saved');
+    showToast('Saved as a new entry.');
   };
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#freeWrite').hidden) { ev.preventDefault(); fwClose(false); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#freeWrite').hidden && !$('#askDialog').open) { ev.preventDefault(); fwClose(false); } });
   window.addEventListener('beforeunload', ev => { if (!$('#freeWrite').hidden && $('#fwText').value.trim()) { ev.preventDefault(); ev.returnValue = ''; } });
 
   // Shortcuts to the helpers, wherever they appear.
@@ -5147,7 +5342,7 @@
     for (const name of ['journals', 'entries', 'photos', 'meta']) {
       const keys = await wrap(store(name).getAllKeys());
       for (const [i, k] of keys.entries()) {
-        if (name === 'photos' && label) showToast(`${label} ${i + 1} of ${keys.length} photos…`);
+        if (name === 'photos' && label) showBusy(`${label === 'locking' ? 'Locking' : 'Unlocking'} photo ${i + 1} of ${keys.length}…`);
         const val = await unseal(name, await wrap(store(name).get(k)), fromKey);
         if (!val) continue;
         const rec = await seal(name, val, toKey); // scramble first: a database write can't wait on other work
@@ -5199,11 +5394,11 @@
     vaultMeta = meta; vaultKey = key;
     await resealAll(null, key, 'locking');
     startIdleLock();
-    showToast('your passcode lock is back on');
+    showToast('Your passcode is on again.');
   }
 
   // The lock screen (at start-up, or to open a locked folder/backup).
-  function askUnlock(meta, { title = 'welcome back', sub = 'enter your passcode to open your journal', cancellable = false } = {}) {
+  function askUnlock(meta, { title = 'welcome back', sub = 'Enter your passcode to open your journal', cancellable = false } = {}) {
     return new Promise(resolve => {
       const ls = $('#lockScreen'), card = ls.querySelector('.lock-card');
       if (!$('#lockMark').firstChild) { const c = $('#logoMark').cloneNode(true); ['id', 'tabindex', 'role', 'aria-label'].forEach(x => c.removeAttribute(x)); c.setAttribute('aria-hidden', 'true'); $('#lockMark').appendChild(c); }
@@ -5215,13 +5410,13 @@
       $('#lockForm').onsubmit = async ev => {
         ev.preventDefault();
         const v = $('#lockInput').value;
-        if (!v) return;
-        $('#lockGo').disabled = true; $('#lockErr').textContent = 'checking…';
+        if (!v) { $('#lockErr').textContent = 'Type your passcode first.'; $('#lockInput').focus(); return; }
+        $('#lockGo').disabled = true; $('#lockErr').textContent = 'Checking…';
         const key = await keyFor(meta, v);
         $('#lockGo').disabled = false;
         if (key) { ls.hidden = true; $('#lockInput').value = ''; resolve(key); return; }
         tries++;
-        $('#lockErr').textContent = tries >= 3 ? "that's not it. if you've forgotten your passcode, type your recovery key instead." : "that's not it. try again.";
+        $('#lockErr').textContent = tries >= 3 ? "That's not your passcode. If you've forgotten it, type your recovery key instead." : "That's not your passcode. Check it and try again.";
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
         $('#lockInput').select();
       };
@@ -5241,42 +5436,42 @@
   let lockView = 'setup', shownRecovery = '';
   function lockDialog(view) {
     lockView = view;
-    const pw = (id, ph) => `<input type="password" id="${id}" placeholder="${ph}" autocomplete="new-password" spellcheck="false">`;
+    const pw = (id, ph) => `<input type="password" id="${id}" placeholder="${ph}" autocomplete="new-password" spellcheck="false"><span class="field-err" id="${id}Err" role="alert"></span>`;
     const err = '<div class="lock-err" id="lockDlgErr"></div>';
     const views = {
-      setup: `<h2>passcode lock</h2>
-        <div class="imp-note">inkwell will ask for your passcode each time it opens, and lock itself after 15 minutes without use. your entries and photos are scrambled everywhere they're kept: in this browser, in your journal folder, and in new backups. you'll also get a recovery key in case you forget the passcode.</div>
-        <label class="flabel">Passcode ${pw('lp1', 'at least 4 characters (6+ is safer)')}</label>
-        <label class="flabel">Type it again ${pw('lp2', 'same passcode')}</label>${err}
-        <div class="dialog-actions"><button type="button" class="btn" data-lock="close">cancel</button><button type="submit" class="btn primary">turn on the lock</button></div>`,
+      setup: `<h2>set a passcode</h2>
+        <div class="imp-note">Inkwell will ask for it each time you open it, and after 15 minutes without use. Your entries, photos and new backups can't be read without it. Next, you'll get a recovery key in case you forget it.</div>
+        <label class="flabel">Passcode ${pw('lp1', 'At least 4 characters')}</label>
+        <label class="flabel">Type it again ${pw('lp2', 'Same passcode')}</label>${err}
+        <div class="dialog-actions"><button type="button" class="btn" data-lock="close">Cancel</button><button type="submit" class="btn primary">Turn on passcode</button></div>`,
       recovery: `<h2>your recovery key</h2>
-        <div class="imp-note">if you ever forget your passcode, this key opens your journal instead. write it down or save it somewhere safe that isn't only this computer. inkwell won't show it again.</div>
+        <div class="imp-note">If you forget your passcode, this key opens your journal. Write it down, or save it somewhere other than this device. Inkwell won't show it again.</div>
         <div class="reckey">${esc(shownRecovery)}</div>
-        <div class="imp-pick"><button type="button" class="btn" data-lock="copy">copy</button><button type="button" class="btn" data-lock="savefile">save as a text file</button></div>
+        <div class="imp-pick"><button type="button" class="btn" data-lock="copy">Copy the key</button><button type="button" class="btn" data-lock="savefile">Download the key</button></div>
         <div class="checks"><label><input type="checkbox" id="recSaved"> I've saved my recovery key somewhere safe</label></div>
-        <div class="dialog-actions"><button type="button" class="btn primary" data-lock="close" id="recDone" disabled>done</button></div>`,
-      manage: `<h2>passcode lock is on</h2>
-        <div class="imp-note">your journal is scrambled with your passcode in this browser, your journal folder and new backups.</div>
+        <div class="dialog-actions"><button type="button" class="btn primary" data-lock="close" id="recDone" disabled>Back to my journal</button></div>`,
+      manage: `<h2>your passcode is on</h2>
+        <div class="imp-note">Your entries, photos and new backups can't be read without it.</div>
         <div class="menu">
-          <button type="button" data-lock="locknow"><span class="grow">Lock now</span></button>
+          <button type="button" data-lock="locknow"><span class="grow">Lock Inkwell now</span></button>
           <button type="button" data-lock="go:change"><span class="grow">Change passcode</span></button>
           <button type="button" data-lock="go:newrec"><span class="grow">Make a new recovery key</span></button>
-          <button type="button" data-lock="go:off"><span class="grow">Turn off the lock</span></button>
+          <button type="button" data-lock="go:off"><span class="grow">Turn off the passcode</span></button>
         </div>
-        <div class="dialog-actions"><button type="button" class="btn" data-lock="close">close</button></div>`,
+        <div class="dialog-actions"><button type="button" class="btn" data-lock="close">Close</button></div>`,
       change: `<h2>change passcode</h2>
-        <label class="flabel">Current passcode (or recovery key) ${pw('lpc', 'current passcode')}</label>
-        <label class="flabel">New passcode ${pw('lp1', 'at least 4 characters')}</label>
-        <label class="flabel">Type it again ${pw('lp2', 'same new passcode')}</label>${err}
-        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">back</button><button type="submit" class="btn primary">change it</button></div>`,
+        <label class="flabel">Current passcode (or recovery key) ${pw('lpc', 'Current passcode')}</label>
+        <label class="flabel">New passcode ${pw('lp1', 'At least 4 characters')}</label>
+        <label class="flabel">Type it again ${pw('lp2', 'Same new passcode')}</label>${err}
+        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">Back</button><button type="submit" class="btn primary">Change passcode</button></div>`,
       newrec: `<h2>new recovery key</h2>
-        <div class="imp-note">your old recovery key will stop working (older daily copies and backups still open with whatever key they were made with).</div>
-        <label class="flabel">Passcode ${pw('lpc', 'your passcode')}</label>${err}
-        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">back</button><button type="submit" class="btn primary">make a new key</button></div>`,
-      off: `<h2>turn off the lock?</h2>
-        <div class="imp-note">inkwell will stop asking for a passcode and save your journal unscrambled again, here and in your journal folder. scrambled daily copies and backups made while it was on still need that passcode or recovery key.</div>
-        <label class="flabel">Passcode ${pw('lpc', 'your passcode')}</label>${err}
-        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">back</button><button type="submit" class="btn primary">turn it off</button></div>`,
+        <div class="imp-note">Your old recovery key will stop working. Older backups still need the key they were made with.</div>
+        <label class="flabel">Passcode ${pw('lpc', 'Your passcode')}</label>${err}
+        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">Back</button><button type="submit" class="btn primary">Make a new key</button></div>`,
+      off: `<h2>turn off the passcode?</h2>
+        <div class="imp-note">Anyone who can use this device will be able to read your journal. Backups made while the passcode was on still need it, so keep it somewhere safe.</div>
+        <label class="flabel">Passcode ${pw('lpc', 'Your passcode')}</label>${err}
+        <div class="dialog-actions"><button type="button" class="btn" data-lock="go:manage">Back</button><button type="submit" class="btn primary">Turn off passcode</button></div>`,
     };
     $('#lockDialogForm').innerHTML = views[view];
     if (!$('#lockDialog').open) $('#lockDialog').showModal();
@@ -5286,13 +5481,13 @@
   const lockErr = msg => { const e = $('#lockDlgErr'); if (e) e.textContent = msg; };
   async function checkCurrent() {
     const key = await keyFor(vaultMeta, $('#lpc').value);
-    if (!key) lockErr("that's not your passcode (or recovery key).");
+    if (!key) { lockErr(''); fieldError($('#lpc'), "That's not your passcode or recovery key. Check it and try again."); }
     return key;
   }
   function newPasscode() {
     const a = $('#lp1').value, b = $('#lp2').value;
-    if (a.length < 4) { lockErr('use at least 4 characters.'); return null; }
-    if (a !== b) { lockErr("those two don't match."); return null; }
+    if (a.length < 4) { fieldError($('#lp1'), 'Use at least 4 characters.'); return null; }
+    if (a !== b) { fieldError($('#lp2'), "This doesn't match the passcode above. Type it again."); return null; }
     return a;
   }
   $('#lockDialogForm').addEventListener('submit', async ev => {
@@ -5301,7 +5496,7 @@
     try {
       if (lockView === 'setup') {
         const pass = newPasscode(); if (!pass) return;
-        lockErr('locking your journal… (this can take a moment)');
+        lockErr('Locking your journal… Keep this page open.');
         await flushSave();
         const dataKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
         shownRecovery = newRecoveryKey();
@@ -5310,15 +5505,15 @@
         vaultMeta = meta; vaultKey = dataKey;
         await resealAll(null, dataKey, 'locking');
         queueFolderSave(true); startIdleLock(); setSaveStatus('saved');
-        showToast('passcode lock is on');
+        hideToast();
         lockDialog('recovery');
       } else if (lockView === 'change') {
         const key = await checkCurrent(); if (!key) return;
         const pass = newPasscode(); if (!pass) return;
-        lockErr('saving…');
+        lockErr('Saving…');
         vaultMeta = { ...vaultMeta, pass: await makeSlot(pass, key, PASS_ITER) };
         await kvSet('vault', vaultMeta); queueFolderSave(true);
-        $('#lockDialog').close(); showToast('passcode changed');
+        $('#lockDialog').close(); showToast('Passcode changed. Use the new one from now on.');
       } else if (lockView === 'newrec') {
         const key = await checkCurrent(); if (!key) return;
         shownRecovery = newRecoveryKey();
@@ -5327,7 +5522,7 @@
         lockDialog('recovery');
       } else if (lockView === 'off') {
         const key = await checkCurrent(); if (!key) return;
-        lockErr('unlocking your journal…');
+        lockErr('Unlocking your journal… Keep this page open.');
         await flushSave();
         await resealAll(key, null, 'unlocking');
         otherKeys.set(vaultMeta.id, key);
@@ -5335,9 +5530,9 @@
         vaultKey = null; vaultMeta = null; clearTimeout(idleTimer);
         await kvSet('vault', null);
         queueFolderSave(true); setSaveStatus('saved');
-        $('#lockDialog').close(); showToast('passcode lock is off');
+        $('#lockDialog').close(); showToast('Passcode turned off.');
       }
-    } catch (err) { lockErr('something went wrong: ' + (err.message || err)); }
+    } catch (err) { console.error(err); lockErr("That didn't work. " + plainError(err)); }
     finally { if (btn && btn.isConnected) btn.disabled = false; }
   });
   $('#lockDialogForm').addEventListener('click', async ev => {
@@ -5347,7 +5542,7 @@
     if (a === 'close') { shownRecovery = ''; $('#lockDialog').close(); }
     else if (a.startsWith('go:')) lockDialog(a.slice(3));
     else if (a === 'locknow') lockNow();
-    else if (a === 'copy') { try { await navigator.clipboard.writeText(shownRecovery); showToast('recovery key copied'); } catch (_) { showToast('select the key and press ⌘C'); } }
+    else if (a === 'copy') { try { await navigator.clipboard.writeText(shownRecovery); showToast('Recovery key copied. Paste it somewhere safe.'); } catch (_) { showToast('The key didn\'t copy. Select it and copy it yourself.'); } }
     else if (a === 'savefile') download(new Blob([`inkwell recovery key\n\n${shownRecovery}\n\nmade ${new Date().toLocaleString()}. this opens your journal if you forget your passcode. keep it private.\n`], { type: 'text/plain' }), 'inkwell-recovery-key.txt');
   });
   $('#lockDialogForm').addEventListener('change', ev => { if (ev.target.id === 'recSaved') $('#recDone').disabled = !ev.target.checked; });
@@ -5415,11 +5610,14 @@
       await loadState();
       await cleanup();
       renderAll();
+      if (!current() && $('#insights').hidden) $('#emptyState').hidden = false;
       await initFolder();
       initCloud();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (err) {
-      document.body.innerHTML = `<div style="padding:40px;font-family:monospace">Couldn't open local storage: ${esc(err.message || err)}.<br>Try Chrome, Edge, or Safari (not a private window).</div>`;
+      console.error(err);
+      document.body.innerHTML = `<div class="boot-err" role="alert"><h1>your journal didn't open</h1><p>Inkwell couldn't reach the place where this browser keeps your entries. This usually isn't permanent, and nothing has been deleted.</p>
+        <p>Close any other Inkwell tabs, then try again. If you're in a private window, open Inkwell in a normal one.</p><button type="button" class="key wide red" style="height:42px;font-size:14px;padding:0 20px" onclick="location.reload()">Try again</button></div>`;
     }
   })();
 })();
