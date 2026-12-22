@@ -1020,6 +1020,25 @@
   .boot-err { max-width: 520px; margin: 0 auto; min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 12px; padding: 28px; font-size: 16px; line-height: 1.55; }
   .boot-err h1 { font: italic 400 40px/1.1 var(--kit); margin: 0; } .boot-err p { margin: 0; }
 
+  /* The line under the chosen tab is its own piece, so it can move */
+  .seg button, .tabs button, .g-sets button, .layouts label { position: relative; }
+  .seg button.on { border-bottom-color: transparent; } .layouts label:has(input:checked) { border-top-color: transparent; }
+  .tabs button.on, .g-sets button.on { box-shadow: none; }
+  .seg button.on::after, .tabs button.on::after, .g-sets button.on::after, .layouts label:has(input:checked)::before { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--ribbon); transform-origin: 0 50%; pointer-events: none; }
+  .layouts label:has(input:checked)::before { bottom: auto; top: -2px; }
+  .mi { display: inline-block; }
+  .search-ghost { position: fixed; z-index: 5; box-sizing: border-box; overflow: hidden; white-space: pre; color: var(--ink); pointer-events: none; }
+  .skel { display: grid; gap: 9px; padding: 8px 0; } .skel > * { display: block; height: 12px; border-radius: 6px; background: var(--hover); } .skel i { width: 26%; margin-top: 16px; } .skel b { width: 68%; height: 18px; } .skel s { width: 90%; }
+  /* Tick boxes: the box fills, then the tick is drawn */
+  input[type=checkbox] { appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 18px; height: 18px; flex: none; margin: 0; padding: 0; display: inline-grid; place-content: center; vertical-align: -4px;
+    border: 1.5px solid var(--ink-soft); border-radius: 6px; background: var(--field); cursor: pointer; transition: background .14s, border-color .14s; }
+  input[type=checkbox]::after { content: ""; width: 12px; height: 12px; background: var(--on-ribbon); clip-path: inset(0 100% 0 0);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4 4.9 9.2 10 3' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4 4.9 9.2 10 3' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  input[type=checkbox]:checked { background: var(--ribbon); border-color: var(--ribbon); }
+  input[type=checkbox]:checked::after { clip-path: inset(0); transition: clip-path .2s ease-out .06s; }
+  @media (forced-colors: active) { input[type=checkbox] { appearance: auto; -webkit-appearance: auto; } input[type=checkbox]::after { display: none; } }
+
   /* ---------- Motion: only to show what changed, always under 300ms (see "Motion" in the script) ---------- */
   @media (prefers-reduced-motion: reduce) {
     .loading { visibility: visible; }
@@ -1104,7 +1123,7 @@
       </div>
       <div class="lp-actions">
         <button class="key" id="printBtn" title="Export to PDF"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg></button>
-        <button class="key" id="menuBtn" data-pop-anchor title="More">⋯</button>
+        <button class="key" id="menuBtn" data-pop-anchor title="More" aria-haspopup="true" aria-expanded="false"><span class="mi">⋯</span></button>
         <button class="key red" id="newEntryBtn" title="New entry">+</button>
       </div>
     </div>
@@ -1119,7 +1138,7 @@
     </div>
     <div class="cal" id="calendar" hidden></div>
     <div class="filter-bar" id="filterBar"></div>
-    <div class="list-scroll" id="entryList"><div class="list-empty loading" role="status">Opening your journal…</div></div>
+    <div class="list-scroll" id="entryList"><div class="list-empty loading" role="status">Opening your journal…</div><div class="skel loading" aria-hidden="true"><i></i><b></b><s></s><i></i><b></b><s></s><i></i><b></b><s></s></div></div>
   </section>
 
   <main class="editor-pane">
@@ -1690,13 +1709,49 @@
   // saving, and off when the device asks for reduced motion.
   const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const MOVE_MS = 240;
-  function animate(el, frames, ms = 200, from = 0) {
-    if (!el || !el.animate || lessMotion.matches) return;
-    const a = el.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  function animate(el, frames, ms = 200, from = 0, part = null) {
+    if (!el || !el.animate || lessMotion.matches) return null;
+    const a = el.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.7,.2,1)', ...(part ? { pseudoElement: part } : {}) });
     if (from) a.currentTime = from;
+    return a;
   }
   // (scale and translate, not transform, so tilted things keep their tilt)
   const settle = el => animate(el, [{ opacity: 0, scale: .92 }, { opacity: 1, scale: 1 }]);
+  const fadeIn = (el, ms = 160) => animate(el, [{ opacity: 0 }, { opacity: 1 }], ms);
+  // The line under the chosen tab: it slides over from the last choice, or is drawn like a pen stroke.
+  function hopLine(from, to, part = '::after') {
+    if (!from || !to || from === to || !from.offsetWidth || !to.offsetWidth) return;
+    animate(to, [{ translate: `${from.offsetLeft - to.offsetLeft}px 0`, scale: `${from.offsetWidth / to.offsetWidth} 1` }, { translate: '0 0', scale: '1 1' }], 220, 0, part);
+  }
+  const penLine = el => animate(el, [{ scale: '0 1' }, { scale: '1 1' }], 220, 0, '::after');
+  // Messages fade out instead of vanishing. While leaving they can't be clicked; showing one again cancels it.
+  function leftNow(el) { el._leaving.a.cancel(); el._leaving = null; el.inert = false; }
+  function stay(el) { if (el._leaving) { clearTimeout(el._leaving.timer); el._leaving.a.cancel(); el._leaving = null; } el.inert = false; el.hidden = false; }
+  function leave(el) {
+    if (el.hidden || el._leaving) return;
+    const a = animate(el, [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 6px' }], 160);
+    if (!a) { el.hidden = true; return; }
+    a.effect.updateTiming({ fill: 'forwards' });
+    el.inert = true;
+    el._leaving = { a, timer: setTimeout(() => { el.hidden = true; leftNow(el); }, 170) };
+  }
+  // Clearing a search: the words dissolve where they stood.
+  document.querySelectorAll('.layouts').forEach(box => {
+    let was = box.querySelector('label:has(input:checked)');
+    box.addEventListener('change', () => { const now = box.querySelector('label:has(input:checked)'); hopLine(was, now, '::before'); was = now; });
+  });
+  function dissolveSearch(was) {
+    const i = $('#search'), r = i.getBoundingClientRect();
+    if (was.trim().length < 2 || !r.width || lessMotion.matches) return;
+    const g = document.createElement('span'), c = getComputedStyle(i);
+    g.className = 'search-ghost'; g.setAttribute('aria-hidden', 'true'); g.textContent = was;
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', lineHeight: r.height + 'px', paddingLeft: c.paddingLeft, paddingRight: c.paddingRight, font: c.font });
+    g.style.lineHeight = r.height + 'px';
+    document.body.append(g);
+    const a = animate(g, [{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(4px)' }], 200);
+    if (a) a.effect.updateTiming({ fill: 'forwards' });
+    setTimeout(() => g.remove(), a ? 210 : 0);
+  }
   // Redraw a small group (tags, margin notes): new items settle in, the others glide to their new spot.
   function redraw(box, sel, keyOf, draw) {
     const was = new Map([...box.querySelectorAll(sel)].map(el => [keyOf(el), [el.offsetLeft, el.offsetTop]]));
@@ -1717,7 +1772,9 @@
     const shown = () => list.getClientRects().length > 0;
     const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
     if (shown()) { const old = rows(); if (same(old.map(o => o[0]), listSeen.order)) listSeen.tops = new Map(old.map(([k, el]) => [k, el.offsetTop])); }
+    const waiting = list.querySelector('.loading'), waited = waiting && getComputedStyle(waiting).visibility === 'visible';
     drawList();
+    if (waited) fadeIn(list, 200);
     if (!shown()) return; // phones hide the list behind the page: show the change when you come back to it
     const key = JSON.stringify([state.view, state.journalFilter, state.tagFilter, state.dayFilter, state.search, state.view === 'calendar' ? +state.calMonth : 0]);
     const now = rows(), order = now.map(o => o[0]);
@@ -1976,7 +2033,11 @@
       html += `<button class="cal-day ${list.length ? 'has' : ''} ${k === today ? 'today' : ''} ${k === state.dayFilter ? 'sel' : ''}" data-day="${k}" title="${list.length} ${list.length === 1 ? 'entry' : 'entries'}">${d}${marker}</button>`;
     }
     html += `</div><div class="cal-foot">${total} ${total === 1 ? 'entry' : 'entries'} · ${written} ${written === 1 ? 'day' : 'days'} written</div></div>`;
-    $('#calendar').innerHTML = html + statsHTML(y, m);
+    const cal = $('#calendar'), nums = () => [...cal.querySelectorAll('.tile b')], old = cal.hidden ? [] : nums().map(b => b.textContent), otherMonth = cal.dataset.month !== `${y}-${m}`;
+    cal.innerHTML = html + statsHTML(y, m);
+    cal.dataset.month = `${y}-${m}`;
+    // Numbers that changed pop in. The word count grows as you type, so it only does this when you change month.
+    nums().forEach((b, i) => { if (old.length && old[i] !== b.textContent && (otherMonth || b.nextElementSibling.textContent !== 'words')) animate(b, [{ opacity: 0, translate: '0 7px' }, { opacity: 1, translate: '0 0' }]); });
   }
 
   // ---------- Streaks & mood ----------
@@ -2023,7 +2084,9 @@
     $('#calendar').hidden = state.view !== 'calendar';
     if (state.view === 'calendar') renderCalendar();
     renderList();
+    const wasOn = $('#viewSeg .on');
     document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+    hopLine(wasOn, $('#viewSeg .on'));
   }
   function renderAll() { renderFilters(); renderMain(); }
 
@@ -2067,7 +2130,7 @@
     const last = Number(pref('cloudLast', '0')) || 0;
     return state.entries.some(e => !isEmptyEntry(e) && base.cloud[e.id] !== e.updatedAt) || [...tombstones].some(id => (deletedAt[id] || 0) > last);
   }
-  let toldUnsynced = false;
+  let toldUnsynced = false, flagWas = '';
   function setSaveStatus(s) {
     const f = $('#savedFlag');
     const waiting = s === 'saved' && unsyncedHere(), stuck = waiting && (!cloudReady() || (!!cloudError && !cloudBusy));
@@ -2081,6 +2144,15 @@
       : synced ? 'Saved in this browser and synced to Google Drive.' : folderOK
       ? 'Saved in this browser and copied to your journal folder.'
       : 'Saved in this browser.';
+    // The tick draws itself when the outcome changes (such as "Not synced" to "Saved and synced"), not on every autosave.
+    const said = f.querySelector('.lbl').textContent;
+    if (s !== 'saving' && (!waiting || stuck)) {
+      if (flagWas && flagWas !== said) {
+        fadeIn(f.querySelector('.lbl'));
+        if (s === 'saved' && !stuck) animate(f.querySelector('.ic'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 240);
+      }
+      flagWas = said;
+    }
     if (stuck && !toldUnsynced && !cloudBusy) { toldUnsynced = true; showToast('Saved on this device only. Tap the inkbottle to send it to your other devices.'); }
     if (synced) toldUnsynced = false;
   }
@@ -2273,20 +2345,35 @@
   const pop = $('#pop');
   function openPop(anchor, html, onPick, opts = {}) {
     if (!pop.hidden && pop._anchor === anchor && !opts.keep) { closePop(); return; }
+    const opening = pop.hidden || pop._anchor !== anchor;
     pop.innerHTML = html;
     pop.className = 'pop' + (opts.cls ? ' ' + opts.cls : '');
     pop.hidden = false;
     pop._anchor = anchor;
     pop._onPick = onPick;
     const r = anchor.getBoundingClientRect();
+    // The long menu stays under its button and scrolls, so the ✕ that closes it is never covered.
+    pop.style.maxHeight = anchor.id === 'menuBtn' ? `${Math.max(200, innerHeight - r.bottom - 18)}px` : '';
     const w = pop.offsetWidth, h = pop.offsetHeight;
     let left = opts.alignRight ? r.right - w : r.left;
     let top = r.bottom + 10;
     if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 10);
     pop.style.left = clamp(left, 8, innerWidth - w - 8) + 'px';
     pop.style.top = top + 'px';
+    menuIcon();
+    if (!opening) return;
+    // It grows out of the button you pressed.
+    pop.style.transformOrigin = `${r.left + r.width / 2 - parseFloat(pop.style.left)}px ${top < r.top ? '100%' : '0'}`;
+    animate(pop, [{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], 160);
   }
-  function closePop() { pop.hidden = true; pop._anchor = null; }
+  function closePop() { pop.hidden = true; pop._anchor = null; menuIcon(); }
+  function menuIcon() {
+    const b = $('#menuBtn'), open = !pop.hidden && pop._anchor === b, i = b.firstElementChild;
+    if (b.getAttribute('aria-expanded') === String(open)) return;
+    b.setAttribute('aria-expanded', open); b.title = open ? 'Close menu' : 'More';
+    i.textContent = open ? '✕' : '⋯';
+    animate(i, [{ opacity: 0, rotate: open ? '-90deg' : '90deg' }, { opacity: 1, rotate: '0deg' }], 180);
+  }
   pop.addEventListener('mousedown', ev => ev.preventDefault()); // keep the editor's caret
   pop.addEventListener('click', ev => {
     const b = ev.target.closest('[data-pick]');
@@ -2378,7 +2465,7 @@
       : `<div class="stk-grid">${STICKERS[stickerTab].map(s => `<button data-pick="emoji:${s}" title="Add sticker">${s}</button>`).join('')}</div>`;
     openPop($('#stickerBtn'), `<div class="pop-title">sticker box</div><div class="tabs">${tabs}</div>${body}
       <div class="pop-hint">Drag a sticker to move it. Click it to change its size or side.</div>`, v => {
-      if (v.startsWith('tab:')) { stickerTab = v.slice(4); stickerPicker(true); return; }
+      if (v.startsWith('tab:')) { stickerTab = v.slice(4); stickerPicker(true); penLine(pop.querySelector('.tabs .on')); return; }
       const i = v.indexOf(':');
       insertSticker(v.slice(0, i), v.slice(i + 1));
       closePop();
@@ -2485,13 +2572,15 @@
   }
   let toastTimer = null;
   function showToast(msg, undo = false) {
-    $('#toastMsg').textContent = msg;
+    const t = $('#toast'), m = $('#toastMsg');
+    if (!t.hidden && m.textContent !== msg) fadeIn(m);
+    m.textContent = msg;
     $('#toastUndo').hidden = !undo;
-    $('#toast').hidden = false;
+    stay(t);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, undo ? 6000 : 2600);
   }
-  function hideToast() { clearTimeout(toastTimer); $('#toast').hidden = true; }
+  function hideToast() { clearTimeout(toastTimer); leave($('#toast')); }
   // Work that takes a while: this message stays until showToast, showNotice or hideToast replaces it.
   function showBusy(msg) { showToast(msg); clearTimeout(toastTimer); }
   // Something went wrong: what happened, what to do next, and a button that does it. Stays until dealt with.
@@ -2502,9 +2591,9 @@
     $('#noticeTitle').textContent = title; $('#noticeText').textContent = text;
     $('#noticeGo').textContent = go; $('#noticeGo').hidden = !go;
     $('#noticeGo').onclick = () => { hideNotice(); if (onGo) onGo(); };
-    $('#notice').hidden = false;
+    stay($('#notice'));
   }
-  function hideNotice(kind) { if (!kind || kind === noticeKind) { $('#notice').hidden = true; noticeKind = ''; } }
+  function hideNotice(kind) { if (!kind || kind === noticeKind) { leave($('#notice')); noticeKind = ''; } }
   $('#noticeClose').onclick = () => hideNotice();
   // A question whose buttons say what they do. Resolves true only for the "yes" button; Esc means no.
   let askQueue = Promise.resolve();
@@ -2537,7 +2626,8 @@
     let el = document.getElementById(input.id + 'Err');
     if (!el) { el = document.createElement('span'); el.id = input.id + 'Err'; el.className = 'field-err'; el.setAttribute('role', 'alert'); input.after(el); }
     el.textContent = msg || '';
-    if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', el.id); input.focus(); }
+    if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', el.id); input.focus();
+      animate(input, [0, -6, 5, -3, 2, 0].map(x => ({ translate: x + 'px 0' })), 280); }
     else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
   }
   ['input', 'change'].forEach(t => document.addEventListener(t, ev => { if (ev.target.getAttribute && ev.target.getAttribute('aria-invalid')) fieldError(ev.target, ''); }));
@@ -4482,11 +4572,12 @@
   $('#filterBar').onclick = ev => {
     const b = ev.target.closest('[data-clear]');
     if (!b) return;
-    if (b.dataset.clear === 'search') { state.search = ''; $('#search').value = ''; }
+    if (b.dataset.clear === 'search') { dissolveSearch(state.search); state.search = ''; $('#search').value = ''; }
     else state.dayFilter = null;
     renderAll();
   };
   $('#search').oninput = ev => {
+    if (!ev.target.value) dissolveSearch(state.search);
     state.search = ev.target.value;
     if (state.view === 'prompts' && searching()) state.view = 'list'; // searching shows entries
     renderMain();
@@ -4520,7 +4611,7 @@
     if (ev.target.closest('[data-line-edit]')) { lineEditing = true; renderList(); const i = $('#olInput'); if (i) { i.focus(); i.select(); } return; }
     if (ev.target.closest('[data-line-form]') && ev.target.closest('button')) { ev.preventDefault(); saveLine($('#olInput').value); return; }
     if (ev.target.closest('[data-import]')) { openImport(); return; }
-    if (ev.target.closest('[data-show-all]')) { state.search = ''; $('#search').value = ''; state.tagFilter = null; state.dayFilter = null; renderAll(); return; }
+    if (ev.target.closest('[data-show-all]')) { dissolveSearch(state.search); state.search = ''; $('#search').value = ''; state.tagFilter = null; state.dayFilter = null; renderAll(); return; }
     const nb = ev.target.closest('[data-new-on]');
     if (nb) { newEntry(nb.dataset.newOn || undefined); return; }
     const b = ev.target.closest('[data-id]');
@@ -5126,17 +5217,18 @@
     const ta = $('#gAnswer');
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }
+  const turnQuestion = way => animate($('#guidedForm .g-q'), [{ opacity: 0, translate: `${way * 12}px 0` }, { opacity: 1, translate: '0 0' }], 220);
   $('#guidedForm').addEventListener('input', ev => { if (ev.target.id === 'gAnswer') { guided.answers[guided.step] = ev.target.value; $('#guidedForm [data-g="next"]').textContent = nextLabel(); } });
   $('#guidedForm').addEventListener('keydown', ev => { if (ev.target.id === 'gAnswer' && ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); $('#guidedForm [data-g="next"]').click(); } });
   $('#guidedForm').addEventListener('click', async ev => {
     const set = ev.target.closest('[data-gset]'), mood = ev.target.closest('[data-gmood]'), b = ev.target.closest('[data-g]');
-    if (set) { guided.set = set.dataset.gset; renderGuided(); return; }
+    if (set) { const same = guided.set === set.dataset.gset; guided.set = set.dataset.gset; renderGuided(); if (!same) { penLine($('#guidedForm .g-sets .on')); fadeIn($('#guidedForm .g-q')); } return; }
     if (mood) { guided.mood = guided.mood === mood.dataset.gmood ? null : mood.dataset.gmood; renderGuided(); return; }
     if (!b) return;
     const a = b.dataset.g;
     if (a === 'close') { closeGuided(); return; }
-    if (a === 'back') { guided.step = Math.max(0, guided.step - 1); renderGuided(); return; }
-    if (a === 'next') { guided.step++; renderGuided(); return; }
+    if (a === 'back') { guided.step = Math.max(0, guided.step - 1); renderGuided(); turnQuestion(-1); return; }
+    if (a === 'next') { guided.step++; renderGuided(); turnQuestion(1); return; }
     if (a === 'save') {
       const qs = GUIDED[guided.set];
       const html = qs.map((q, i) => guided.answers[i].trim() ? `<h2>${esc(q)}</h2>${paragraphs(guided.answers[i])}` : '').join('');
@@ -5535,6 +5627,12 @@
     } catch (err) { console.error(err); lockErr("That didn't work. " + plainError(err)); }
     finally { if (btn && btn.isConnected) btn.disabled = false; }
   });
+  function sayCopied(b) {
+    if (b._was) return;
+    b._was = b.textContent; b.style.minWidth = b.offsetWidth + 'px';
+    b.textContent = '✓ Copied'; fadeIn(b);
+    setTimeout(() => { b.textContent = b._was; b._was = ''; fadeIn(b); }, 2000);
+  }
   $('#lockDialogForm').addEventListener('click', async ev => {
     const b = ev.target.closest('[data-lock]');
     if (!b) return;
@@ -5542,7 +5640,7 @@
     if (a === 'close') { shownRecovery = ''; $('#lockDialog').close(); }
     else if (a.startsWith('go:')) lockDialog(a.slice(3));
     else if (a === 'locknow') lockNow();
-    else if (a === 'copy') { try { await navigator.clipboard.writeText(shownRecovery); showToast('Recovery key copied. Paste it somewhere safe.'); } catch (_) { showToast('The key didn\'t copy. Select it and copy it yourself.'); } }
+    else if (a === 'copy') { try { await navigator.clipboard.writeText(shownRecovery); sayCopied(b); showToast('Recovery key copied. Paste it somewhere safe.'); } catch (_) { showToast('The key didn\'t copy. Select it and copy it yourself.'); } }
     else if (a === 'savefile') download(new Blob([`inkwell recovery key\n\n${shownRecovery}\n\nmade ${new Date().toLocaleString()}. this opens your journal if you forget your passcode. keep it private.\n`], { type: 'text/plain' }), 'inkwell-recovery-key.txt');
   });
   $('#lockDialogForm').addEventListener('change', ev => { if (ev.target.id === 'recSaved') $('#recDone').disabled = !ev.target.checked; });
